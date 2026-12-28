@@ -16,5 +16,12 @@
 - Images use WebP URLs (external/Cloudflare R2); videos use YouTube/TikTok embed URLs only.
 - Database tables in `public`: `user_roles` ('owner'|'editor'), `brands`, `categories`, `gear_items`, `affiliate_links`, `click_logs`.
 
-## 4. Visual Identity
-- Sporty, trustworthy, mobile-first UI: clean slate/white surface with emerald badminton-court accents, clear Thai/English typography, tactile buttons, and high readability on smartphones.
+## 4. Visual Identity & "Comfortable Pro-Shop" Design System
+- Atmosphere: Welcoming, relaxed, trustworthy badminton specialty lab. Avoid dark-gamer neon aesthetic, aggressive popups, or noisy countdown banners.
+- Color Tokens:
+  - Background: Soft airy light slate (`bg-slate-50`, `#f8fafc`) with clean white cards (`bg-white`).
+  - Primary Accent: Badminton court emerald green (`emerald-600`, `#059669`) for active selections and primary CTAs.
+  - Secondary / Badges: Warm subtle amber/gold (`amber-500` / `amber-100`) strictly reserved for "Best Match" and player title badges.
+  - Text: High-contrast legible charcoal (`text-slate-900`) and friendly muted descriptions (`text-slate-600`).
+- Typography: Always pair `Noto_Sans_Thai` with `Plus_Jakarta_Sans` via Google Fonts in root layout for crisp, modern Thai/English reading.
+- Card & Controls: Generous padding, rounded corners (`rounded-2xl`), subtle border lines (`border-slate-200/80`), tactile active states, and zero layout shift (CLS = 0).
