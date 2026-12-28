@@ -1,0 +1,20 @@
+# Project Rules: MyRacketMatch (Production-Grade Badminton Gear Advisor)
+
+## 1. Core Tech Stack & Next.js Modern Standards
+- Framework: Next.js (App Router, latest version 15+), React 19, TypeScript (strict), Tailwind CSS.
+- CRITICAL Next.js 15+ Rule: `params` and `searchParams` in `layout.tsx`, `page.tsx`, and `route.ts` are Asynchronous Promises (`Promise<{ locale: string }>`). ALWAYS `await params` before reading `locale` or dynamic segments.
+- i18n: `next-intl` using `src/i18n/routing.ts` and `src/i18n/request.ts` supporting `th` (default) and `en` under `src/app/[locale]/...`.
+- Database & Auth: Supabase (`@supabase/ssr` & `@supabase/supabase-js`) with unified middleware combining session refresh and `next-intl` routing in `src/middleware.ts`.
+
+## 2. Single Source of Truth & Non-Intrusive Monetization
+- Brand & Monetization Config: NEVER hardcode brand names, social URLs, or ad toggles in components. Always import from `src/config/site.ts` (includes `adsConfig` with `enabled: false` by default).
+- Non-Intrusive Ads Rule: Never place ads inside the interactive quiz steps. Use a reusable `<AdSlot />` component with reserved fixed min-height (zero layout shift / CLS-safe) and a subtle "Sponsored" badge.
+- Outbound Affiliate Rule: All store links must log to `public.click_logs` and open with `target="_blank" rel="sponsored noopener noreferrer"`.
+
+## 3. Code Quality, Token Economy & Storage
+- Keep every file modular, clean, and under 250 lines to save context tokens and ease maintenance.
+- Images use WebP URLs (external/Cloudflare R2); videos use YouTube/TikTok embed URLs only.
+- Database tables in `public`: `user_roles` ('owner'|'editor'), `brands`, `categories`, `gear_items`, `affiliate_links`, `click_logs`.
+
+## 4. Visual Identity
+- Sporty, trustworthy, mobile-first UI: clean slate/white surface with emerald badminton-court accents, clear Thai/English typography, tactile buttons, and high readability on smartphones.

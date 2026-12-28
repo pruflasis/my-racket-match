@@ -1,0 +1,91 @@
+{
+  "common": {
+    "brand": "MyRacketMatch",
+    "allRightsReserved": "All rights reserved",
+    "loading": "Loading...",
+    "language": "Language",
+    "thai": "ไทย",
+    "english": "English"
+  },
+  "nav": {
+    "match": "Racket Match",
+    "rackets": "Rackets",
+    "strings": "Strings",
+    "compare": "Compare Specs",
+    "guide": "Buyer Guide",
+    "admin": "Admin",
+    "startQuiz": "Start Match Quiz"
+  },
+  "hero": {
+    "badge": "🏸 Smart Badminton Gear Matching Advisor",
+    "title": "Find the Perfect Racket & Strings for Your Game",
+    "subtitle": "In-depth biomechanics analysis factoring in wrist/elbow comfort, swing speed, and playstyle to match optimal balance, shaft stiffness, and string tension.",
+    "ctaStart": "Start Matching Quiz (2 mins)",
+    "ctaCompare": "Compare Specs",
+    "statRackets": "Rackets Indexed",
+    "statRacketsCount": "250+ Models",
+    "statAccuracy": "Match Accuracy",
+    "statAccuracyRate": "98%",
+    "statInjuries": "Injury Risk Reduction",
+    "statInjuriesDesc": "Wrist & Tennis Elbow"
+  },
+  "features": {
+    "tag": "BIOMECHANICS & INJURY PREVENTION",
+    "title": "Why Match Gear to Your Body Mechanics?",
+    "description": "What works for pros might strain your joints. Stiff shafts and excessive string tension are primary causes of tennis elbow.",
+    "item1Title": "Prevent Tennis Elbow & Wrist Strain",
+    "item1Desc": "Get recommended shaft flex and racket weight (3U/4U/5U) that actively dampen impact vibrations.",
+    "item2Title": "Optimal Balance for Your Court Position",
+    "item2Desc": "Calculate exact balance points: Head Heavy for back-court smashes or Head Light for quick net drives.",
+    "item3Title": "Matched String Tension & Gauge",
+    "item3Desc": "Determine your ideal tension (lbs) and gauge for maximum repulsion without sacrificing arm comfort.",
+    "item4Title": "Verified Official Store Pricing",
+    "item4Desc": "Direct live pricing and promotions from authorized brand stores with 100% genuine guarantee."
+  },
+  "categories": {
+    "title": "Comprehensive Gear Categories",
+    "subtitle": "Explore detailed specs, reviews, and verified deals",
+    "rackets": "Badminton Rackets",
+    "racketsDesc": "Classified by balance point, shaft stiffness, weight class, and court role.",
+    "strings": "Badminton Strings",
+    "stringsDesc": "Calculated by repulsion power, hitting sound, and durability.",
+    "shoes": "Badminton Shoes",
+    "shoesDesc": "Ankle stability, court grip, and lateral shock absorption.",
+    "grips": "Overgrips & Grips",
+    "gripsDesc": "Tacky polyurethane and toweling grips matched to hand size.",
+    "shuttlecocks": "Shuttlecocks",
+    "shuttlecocksDesc": "Tournament feather shuttles (Speed 76/77) and durable synthetics."
+  },
+  "footer": {
+    "about": "About MyRacketMatch",
+    "aboutText": "A sports science-backed badminton gear matching platform designed for players of all levels.",
+    "quickLinks": "Quick Links",
+    "categories": "Categories",
+    "followUs": "Follow Us",
+    "disclosureTitle": "Affiliate Disclosure:",
+    "disclosure": "MyRacketMatch participates in affiliate marketing programs. We may earn a small commission on qualifying purchases made through outbound links at zero extra cost to you, with no influence on our unbiased ratings."
+  },
+  "admin": {
+    "loginTitle": "Admin Sign In",
+    "loginSubtitle": "Please sign in with your authorized administrator account (Owner or Editor).",
+    "emailLabel": "Email address",
+    "emailPlaceholder": "admin@myracketmatch.com",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "••••••••",
+    "loginButton": "Sign In",
+    "loggingIn": "Verifying authorization...",
+    "dashboardTitle": "Admin Dashboard",
+    "dashboardSubtitle": "Welcome to MyRacketMatch Management Console",
+    "role": "Role Access",
+    "owner": "System Owner",
+    "editor": "Content Editor",
+    "signOut": "Sign Out",
+    "unauthorized": "Access restricted. You must have an owner or editor role to view this area.",
+    "backToHome": "Back to Home",
+    "statusActive": "All systems operational",
+    "adsConfigStatus": "Ads Monetization Status",
+    "adsEnabled": "Active",
+    "adsDisabled": "Disabled (CLS-Safe)",
+    "loginError": "Invalid credentials or network connection issue"
+  }
+}
