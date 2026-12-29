@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { siteConfig } from "@/config/site";
+import { BrandLogo } from "@/components/common/BrandLogo";
 import { ShieldAlert } from "lucide-react";
 
 export function Footer() {
@@ -9,26 +10,23 @@ export function Footer() {
   const currentYear = 2026;
 
   return (
-    <footer className="mt-auto border-t border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
+    <footer className="mt-auto border-t border-slate-200 bg-slate-50 text-slate-600">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
-          <div className="md:col-span-2 space-y-3">
-            <div className="flex items-center gap-2">
-              <span className="text-xl">🏸</span>
-              <span className="text-lg font-bold text-slate-900 dark:text-white">
-                {siteConfig.name}
-              </span>
-            </div>
-            <p className="max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+          <div className="min-w-0 space-y-3 md:col-span-2">
+            <Link href="/" className="inline-flex min-h-11 items-center">
+              <BrandLogo size="md" subtitle="Badminton Advisor" />
+            </Link>
+            <p className="max-w-md text-sm leading-relaxed text-slate-600">
               {t("aboutText")}
             </p>
-            <div className="flex items-center gap-2 pt-2 text-xs font-semibold">
+            <div className="flex flex-wrap items-center gap-2 pt-2 text-xs font-semibold">
               {siteConfig.socialLinks.facebook && (
                 <a
                   href={siteConfig.socialLinks.facebook}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded border border-slate-200 px-2 py-1 hover:text-emerald-600 dark:border-slate-800"
+                  className="inline-flex min-h-9 items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 transition-colors hover:border-emerald-300 hover:text-emerald-700"
                 >
                   Facebook
                 </a>
@@ -38,7 +36,7 @@ export function Footer() {
                   href={siteConfig.socialLinks.youtube}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded border border-slate-200 px-2 py-1 hover:text-emerald-600 dark:border-slate-800"
+                  className="inline-flex min-h-9 items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 transition-colors hover:border-emerald-300 hover:text-emerald-700"
                 >
                   YouTube
                 </a>
@@ -48,7 +46,7 @@ export function Footer() {
                   href={siteConfig.socialLinks.tiktok}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded border border-slate-200 px-2 py-1 hover:text-emerald-600 dark:border-slate-800"
+                  className="inline-flex min-h-9 items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 transition-colors hover:border-emerald-300 hover:text-emerald-700"
                 >
                   TikTok
                 </a>
@@ -58,7 +56,7 @@ export function Footer() {
                   href={siteConfig.socialLinks.line}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded border border-slate-200 px-2 py-1 hover:text-emerald-600 dark:border-slate-800"
+                  className="inline-flex min-h-9 items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 transition-colors hover:border-emerald-300 hover:text-emerald-700"
                 >
                   LINE
                 </a>
@@ -67,15 +65,15 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold tracking-wider text-slate-900 uppercase dark:text-white">
+            <h3 className="text-xs font-semibold tracking-wider text-slate-900 uppercase">
               {t("quickLinks")}
             </h3>
-            <ul className="mt-3 space-y-2 text-sm">
+            <ul className="mt-3 space-y-1 text-sm">
               {siteConfig.navItems.map((item) => (
                 <li key={item.key}>
                   <Link
                     href={item.href}
-                    className="hover:text-emerald-600 dark:hover:text-emerald-400"
+                    className="inline-flex min-h-9 items-center transition-colors hover:text-emerald-600"
                   >
                     {tNav.has(item.key) ? tNav(item.key) : item.key}
                   </Link>
@@ -84,7 +82,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/admin"
-                  className="text-xs text-slate-400 hover:text-slate-600"
+                  className="inline-flex min-h-9 items-center text-xs text-slate-400 transition-colors hover:text-slate-600"
                 >
                   {tNav("admin")}
                 </Link>
@@ -93,22 +91,31 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold tracking-wider text-slate-900 uppercase dark:text-white">
+            <h3 className="text-xs font-semibold tracking-wider text-slate-900 uppercase">
               {t("categories")}
             </h3>
-            <ul className="mt-3 space-y-2 text-sm">
+            <ul className="mt-3 space-y-1 text-sm">
               <li>
-                <Link href="/rackets" className="hover:text-emerald-600 dark:hover:text-emerald-400">
+                <Link
+                  href="/rackets"
+                  className="inline-flex min-h-9 items-center transition-colors hover:text-emerald-600"
+                >
                   {tNav("rackets")}
                 </Link>
               </li>
               <li>
-                <Link href="/strings" className="hover:text-emerald-600 dark:hover:text-emerald-400">
+                <Link
+                  href="/strings"
+                  className="inline-flex min-h-9 items-center transition-colors hover:text-emerald-600"
+                >
                   {tNav("strings")}
                 </Link>
               </li>
               <li>
-                <Link href="/compare" className="hover:text-emerald-600 dark:hover:text-emerald-400">
+                <Link
+                  href="/compare"
+                  className="inline-flex min-h-9 items-center transition-colors hover:text-emerald-600"
+                >
                   {tNav("compare")}
                 </Link>
               </li>
@@ -117,9 +124,9 @@ export function Footer() {
         </div>
 
         {/* Affiliate Disclosure Box */}
-        <div className="mt-10 rounded-xl border border-amber-200/70 bg-amber-50/60 p-4 text-xs leading-relaxed text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-200/90">
+        <div className="mt-10 rounded-2xl border border-amber-200/80 bg-amber-50/70 p-4 text-xs leading-relaxed text-amber-900">
           <div className="flex items-start gap-2.5">
-            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
             <div>
               <span className="font-semibold">{t("disclosureTitle")} </span>
               <span>{t("disclosure")}</span>
@@ -127,7 +134,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-slate-200/80 pt-6 text-xs text-slate-500 sm:flex-row dark:border-slate-800">
+        <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-slate-200/80 pt-6 text-xs text-slate-500 sm:flex-row">
           <p>© {currentYear} {siteConfig.name}. All rights reserved.</p>
           <p className="text-[11px] text-slate-400">Sports Science Badminton Advisor</p>
         </div>

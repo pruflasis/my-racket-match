@@ -34,7 +34,7 @@ export default async function MatchResultsPage({
   setRequestLocale(locale);
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-gradient-to-b from-emerald-50/30 via-slate-50 to-slate-50 pb-16">
+    <div className="min-h-[calc(100dvh-4rem)] overflow-x-clip bg-gradient-to-b from-emerald-50/30 via-slate-50 to-slate-50 pb-28">
       <Suspense fallback={<ResultsSkeleton />}>
         <MatchResultsLoader locale={locale} searchParamsPromise={searchParams} />
       </Suspense>

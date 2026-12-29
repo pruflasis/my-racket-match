@@ -40,11 +40,11 @@ export function AdminDashboardContent({
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs dark:border-slate-800 dark:bg-slate-900">
-            <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="font-semibold text-slate-700 dark:text-slate-200">{userEmail}</span>
-            <span className="rounded-md bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-emerald-800 uppercase dark:bg-emerald-950 dark:text-emerald-300">
+        <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+          <div className="flex min-h-11 max-w-full min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs">
+            <div className="h-2 w-2 shrink-0 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="truncate font-semibold text-slate-700">{userEmail}</span>
+            <span className="shrink-0 rounded-md bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-emerald-800 uppercase">
               {roleRecord.role === "owner" ? t.owner : t.editor}
             </span>
           </div>

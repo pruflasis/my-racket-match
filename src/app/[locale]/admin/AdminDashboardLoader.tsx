@@ -32,22 +32,22 @@ export async function AdminDashboardLoader({ locale }: { locale: string }) {
 
   if (!isAuthorized) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-16">
-        <div className="rounded-2xl border border-red-200 bg-white p-6 shadow-xs sm:p-8 dark:border-red-900/50 dark:bg-slate-900">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-red-100 text-red-600 dark:bg-red-950 dark:text-red-400">
+      <div className="mx-auto max-w-xl px-4 py-12 sm:py-16">
+        <div className="rounded-2xl border border-red-200 bg-white p-6 shadow-xs sm:p-8">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-red-100 text-red-600">
             <ShieldAlert className="h-6 w-6" />
           </div>
-          <h1 className="mt-4 text-xl font-bold text-slate-900 dark:text-white">
+          <h1 className="mt-4 text-xl font-bold text-slate-900">
             {t("unauthorized")}
           </h1>
-          <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">
-            Signed in as: <strong className="text-slate-800 dark:text-slate-200">{user.email}</strong>. No valid role entry found in public.user_roles.
+          <p className="mt-2 text-sm leading-relaxed text-slate-600">
+            {t("unauthorizedDetail", { email: user.email || "-" })}
           </p>
-          <div className="mt-6 flex items-center gap-3">
+          <div className="mt-6 flex flex-wrap items-center gap-3">
             <AdminSignOutButton />
             <Link
               href="/"
-              className="text-xs font-medium text-emerald-600 hover:text-emerald-500 dark:text-emerald-400"
+              className="inline-flex min-h-11 items-center px-3 text-sm font-semibold text-emerald-600 hover:text-emerald-500"
             >
               {t("backToHome")}
             </Link>

@@ -1,7 +1,7 @@
 import type { GearItem, Brand, AffiliateLink, PriceTier } from "@/types/database";
 
 export type ExperienceLevel = "beginner" | "intermediate" | "advanced" | "competitive";
-export type GameFormat = "singles" | "doubles" | "mixed";
+export type GameFormat = "singles" | "doubles_rear" | "doubles_front" | "doubles_all";
 export type PlayStyle = "attacking" | "all_round" | "speed_control";
 export type PlayFrequency = "1_2_days" | "3_4_days" | "5_plus_days";
 export type InjuryType = "none" | "wrist" | "elbow" | "shoulder";
@@ -57,12 +57,13 @@ export interface ScoredRacket {
     flexScore: number;
     balanceScore: number;
     weightScore: number;
-    forgivenessScore: number;
+    performanceScore: number;
     penalty: number;
   };
   reasonTh: string;
   reasonEn: string;
   radar: RadarMetrics;
+  budgetFallback?: boolean;
 }
 
 export interface MatchAnalysisResult {
@@ -74,4 +75,6 @@ export interface MatchAnalysisResult {
   hasInjuryRisk: boolean;
   injuryNoticeTh?: string;
   injuryNoticeEn?: string;
+  budgetFallbackUsed?: boolean;
+  recommendedWeightU: string;
 }

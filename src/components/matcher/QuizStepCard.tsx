@@ -31,10 +31,10 @@ export function QuizStepCard({
             key={opt.id}
             type="button"
             onClick={() => onSelect(opt.id)}
-            className={`group relative flex w-full text-left items-start gap-3.5 rounded-2xl p-4.5 sm:p-5 transition-all outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 active:scale-[0.99] cursor-pointer ${
+            className={`group relative flex min-h-11 w-full min-w-0 cursor-pointer items-start gap-3 rounded-2xl p-4 sm:p-5 text-left transition-all outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 active:scale-[0.99] ${
               isSelected
                 ? "border-2 border-emerald-600 bg-emerald-50/70 shadow-sm ring-1 ring-emerald-600/30"
-                : "border border-slate-200/90 bg-white hover:border-slate-300 hover:bg-slate-50/80 shadow-xs"
+                : "border border-slate-200/90 bg-white shadow-xs hover:border-slate-300 hover:bg-slate-50/80"
             }`}
           >
             {opt.icon && (
@@ -43,15 +43,15 @@ export function QuizStepCard({
               </span>
             )}
 
-            <div className="flex-1 pr-6">
+            <div className="min-w-0 flex-1 pr-7">
               <div
-                className={`text-base font-bold transition-colors ${
+                className={`text-sm sm:text-base font-bold leading-snug transition-colors break-words ${
                   isSelected ? "text-emerald-950" : "text-slate-900 group-hover:text-emerald-800"
                 }`}
               >
                 {opt.title}
               </div>
-              <p className="mt-1 text-xs sm:text-sm leading-relaxed text-slate-600">
+              <p className="mt-1 text-xs sm:text-sm leading-relaxed text-slate-600 break-words">
                 {opt.description}
               </p>
             </div>

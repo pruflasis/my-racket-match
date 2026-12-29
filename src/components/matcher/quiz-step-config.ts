@@ -47,9 +47,10 @@ export function getStepConfig(
         selected: [answers.gameFormat],
         onSelect: (val) => setAnswers((prev) => ({ ...prev, gameFormat: val as GameFormat })),
         options: [
-          { id: "doubles", title: t("fmtDoubles"), description: t("fmtDoublesDesc"), icon: "👥" },
           { id: "singles", title: t("fmtSingles"), description: t("fmtSinglesDesc"), icon: "👤" },
-          { id: "mixed", title: t("fmtMixed"), description: t("fmtMixedDesc"), icon: "🤝" },
+          { id: "doubles_rear", title: t("fmtDoublesRear"), description: t("fmtDoublesRearDesc"), icon: "💥" },
+          { id: "doubles_front", title: t("fmtDoublesFront"), description: t("fmtDoublesFrontDesc"), icon: "⚡" },
+          { id: "doubles_all", title: t("fmtDoublesAll"), description: t("fmtDoublesAllDesc"), icon: "🔄" },
         ],
       };
     case 3:

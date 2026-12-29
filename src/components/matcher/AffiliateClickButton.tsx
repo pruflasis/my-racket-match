@@ -40,30 +40,32 @@ export function AffiliateClickButton({
   };
 
   return (
-    <div className="flex flex-col gap-1.5 w-full">
+    <div className="flex w-full flex-col gap-1.5">
       <a
         href={url}
         target="_blank"
         rel="sponsored noopener noreferrer"
         onClick={handleClick}
-        className="group flex w-full items-center justify-between gap-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-4 py-3 text-sm font-bold text-white shadow-sm shadow-emerald-600/20 transition-all hover:from-emerald-500 hover:to-teal-500 active:scale-98"
+        className="group flex min-h-11 w-full items-center justify-between gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-3.5 py-3 text-xs sm:text-sm font-bold text-white shadow-sm shadow-emerald-600/20 transition-all hover:from-emerald-500 hover:to-teal-500 active:scale-[0.98]"
       >
-        <div className="flex items-center gap-2">
-          <span>{locale === "th" ? "เช็กราคาโปรโมชั่นร้านทางการ" : "Check Official Store Deals"}</span>
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="truncate">
+            {locale === "th" ? "เช็กราคาร้านทางการ" : "Check Official Store"}
+          </span>
           {isOfficial && (
-            <span className="hidden sm:inline-flex items-center gap-1 rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+            <span className="hidden shrink-0 items-center gap-1 rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold text-white sm:inline-flex">
               <ShieldCheck className="h-3 w-3" />
               <span>Mall</span>
             </span>
           )}
         </div>
-        <ExternalLink className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        <ExternalLink className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
       </a>
 
-      <div className="flex items-center justify-between text-[11px] text-slate-500 px-1">
-        <span>{shopName}</span>
-        <span className="text-[10px] text-emerald-700 font-medium">
-          {locale === "th" ? "การันตีของแท้ 100%" : "100% Genuine Guaranteed"}
+      <div className="flex flex-wrap items-center justify-between gap-1 px-1 text-[11px] text-slate-500">
+        <span className="truncate">{shopName}</span>
+        <span className="shrink-0 text-[10px] font-medium text-emerald-700">
+          {locale === "th" ? "ของแท้ 100%" : "100% Genuine"}
         </span>
       </div>
     </div>

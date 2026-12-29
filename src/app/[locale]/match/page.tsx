@@ -28,7 +28,7 @@ export default async function MatchPage({ params }: MatchPageProps) {
   setRequestLocale(locale);
 
   return (
-    <div className="relative min-h-[calc(100vh-4rem)] bg-gradient-to-b from-emerald-50/40 via-slate-50 to-slate-50 pb-16">
+    <div className="relative min-h-[calc(100dvh-4rem)] overflow-x-clip bg-gradient-to-b from-emerald-50/40 via-slate-50 to-slate-50 pb-20">
       <div className="absolute inset-0 bg-[radial-gradient(#10b981_1px,transparent_1px)] [background-size:24px_24px] opacity-10 pointer-events-none" />
       <div className="relative">
         <MatchQuizClient />

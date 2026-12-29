@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import type { ScoredRacket } from "@/lib/matcher/types";
+import { useGearStorage } from "@/lib/storage/gear-storage";
 import { AffiliateClickButton } from "./AffiliateClickButton";
-import { Sparkles, Trophy, Zap, ShieldAlert } from "lucide-react";
+import { Sparkles, Trophy, Zap, ShieldAlert, Heart, Scale, Check } from "lucide-react";
 
 interface RacketResultCardProps {
   categoryType: "best_match" | "best_value" | "pro_upgrade";
@@ -19,9 +21,26 @@ export function RacketResultCard({
   locale,
   playerStyleTag,
 }: RacketResultCardProps) {
+  const tGear = useTranslations("gearActions");
+  const { isHydrated, isSaved, toggleSaved, isInCompare, toggleCompare } =
+    useGearStorage();
   const [imgError, setImgError] = useState(false);
+  const [limitNotice, setLimitNotice] = useState(false);
   const isTh = locale === "th";
   const { racket, score, reasonTh, reasonEn, breakdown } = item;
+
+  const saved = isHydrated && isSaved(racket.slug);
+  const compared = isHydrated && isInCompare(racket.slug);
+
+  const handleToggleCompare = () => {
+    const res = toggleCompare(racket.slug);
+    if (res.limitReached) {
+      setLimitNotice(true);
+      window.setTimeout(() => setLimitNotice(false), 3000);
+    } else {
+      setLimitNotice(false);
+    }
+  };
 
   const badgeConfig = {
     best_match: {
@@ -139,7 +158,49 @@ export function RacketResultCard({
         </div>
       </div>
 
-      <div className="mt-6 pt-4 border-t border-slate-100">
+      <div className="mt-5 space-y-2.5 border-t border-slate-100 pt-4">
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => toggleSaved(racket.slug)}
+            aria-pressed={saved}
+            className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-all active:scale-[0.98] ${
+              saved
+                ? "border-rose-200 bg-rose-50 text-rose-700"
+                : "border-slate-200 bg-white text-slate-700 hover:border-rose-200 hover:bg-rose-50/40"
+            }`}
+          >
+            <Heart className={`h-4 w-4 shrink-0 ${saved ? "fill-rose-500 text-rose-500" : ""}`} />
+            <span className="truncate">{saved ? tGear("saved") : tGear("save")}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleToggleCompare}
+            aria-pressed={compared}
+            className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-all active:scale-[0.98] ${
+              compared
+                ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                : "border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/40"
+            }`}
+          >
+            {compared ? (
+              <Check className="h-4 w-4 shrink-0 text-emerald-600" />
+            ) : (
+              <Scale className="h-4 w-4 shrink-0" />
+            )}
+            <span className="truncate">
+              {compared ? tGear("addedCompare") : tGear("addCompare")}
+            </span>
+          </button>
+        </div>
+
+        {limitNotice && (
+          <p className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-center text-[11px] font-semibold text-amber-800">
+            {tGear("compareLimit")}
+          </p>
+        )}
+
         <AffiliateClickButton
           affiliateLink={primaryAffiliateLink}
           gearId={racket.id}

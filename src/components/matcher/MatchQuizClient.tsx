@@ -69,7 +69,7 @@ export function MatchQuizClient() {
       <QuizProgressBar currentStep={step} totalSteps={totalSteps} />
 
       {/* Main Step Container Card */}
-      <div className="mt-8 rounded-3xl border border-slate-200/90 bg-white/90 p-6 shadow-sm backdrop-blur-sm sm:p-10">
+      <div className="mt-6 sm:mt-8 rounded-3xl border border-slate-200/90 bg-white/95 p-4.5 shadow-sm backdrop-blur-sm sm:p-10">
         <div className="mb-6">
           <span className="inline-block rounded-full bg-emerald-100/90 px-3 py-1 text-xs font-bold text-emerald-800">
             {t("quizStep", { current: step, total: totalSteps })}
@@ -91,15 +91,15 @@ export function MatchQuizClient() {
         />
 
         {/* Navigation Controls */}
-        <div className="mt-8 flex items-center justify-between border-t border-slate-100 pt-6">
+        <div className="mt-8 flex items-center justify-between gap-3 border-t border-slate-100 pt-6">
           <button
             type="button"
             onClick={handleBack}
             disabled={step === 1}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors ${
+            className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors ${
               step === 1
                 ? "cursor-not-allowed opacity-0"
-                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 active:scale-95"
+                : "cursor-pointer text-slate-600 hover:bg-slate-100 hover:text-slate-900 active:scale-95"
             }`}
           >
             <ArrowLeft className="h-4 w-4" />
@@ -109,7 +109,7 @@ export function MatchQuizClient() {
           <button
             type="button"
             onClick={handleNext}
-            className="inline-flex items-center gap-2 rounded-2xl bg-emerald-600 px-6 py-3.5 text-sm sm:text-base font-bold text-white shadow-md shadow-emerald-600/30 transition-all hover:bg-emerald-500 active:scale-98 cursor-pointer"
+            className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-2xl bg-emerald-600 px-5 sm:px-6 py-3 text-sm sm:text-base font-bold text-white shadow-md shadow-emerald-600/30 transition-all hover:bg-emerald-500 active:scale-[0.98]"
           >
             <span>{step === totalSteps ? t("submit") : t("next")}</span>
             {step === totalSteps ? (

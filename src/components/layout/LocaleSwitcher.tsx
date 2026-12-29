@@ -21,8 +21,8 @@ export function LocaleSwitcher() {
   }
 
   return (
-    <div className="flex items-center gap-1 rounded-full border border-slate-200 bg-white/80 p-0.5 text-xs font-medium shadow-xs backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/80">
-      <div className="flex items-center pl-2 pr-1 text-slate-400">
+    <div className="flex min-h-11 items-center gap-0.5 rounded-full border border-slate-200 bg-white/90 p-1 text-xs font-medium shadow-xs backdrop-blur-sm">
+      <div className="hidden items-center pl-1.5 pr-1 text-slate-400 sm:flex">
         <Languages className="h-3.5 w-3.5" aria-hidden="true" />
       </div>
       {routing.locales.map((loc) => {
@@ -33,11 +33,11 @@ export function LocaleSwitcher() {
             type="button"
             disabled={isPending}
             onClick={() => onSelectChange(loc)}
-            className={`rounded-full px-2.5 py-1 text-xs font-semibold transition-all ${
+            className={`min-h-9 min-w-9 cursor-pointer rounded-full px-2.5 text-xs font-semibold transition-all ${
               isActive
                 ? "bg-emerald-600 text-white shadow-xs"
-                : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
-            } ${isPending ? "opacity-60 cursor-not-allowed" : ""}`}
+                : "text-slate-600 hover:text-slate-900"
+            } ${isPending ? "cursor-not-allowed opacity-60" : ""}`}
             aria-label={`Switch to ${loc.toUpperCase()}`}
           >
             {loc.toUpperCase()}

@@ -11,13 +11,41 @@ import type { PriceTier } from "@/types/database";
 
 export const DEFAULT_QUIZ_ANSWERS: QuizAnswers = {
   experience: "intermediate",
-  gameFormat: "doubles",
+  gameFormat: "doubles_all",
   playStyle: "all_round",
   frequency: "3_4_days",
   injuries: ["none"],
   preferredWeight: "4u",
   budget: "mid",
 };
+
+const VALID_GAME_FORMATS: GameFormat[] = [
+  "singles",
+  "doubles_rear",
+  "doubles_front",
+  "doubles_all",
+];
+
+function normalizeGameFormat(raw: string | undefined): GameFormat {
+  if (!raw) return DEFAULT_QUIZ_ANSWERS.gameFormat;
+  if (VALID_GAME_FORMATS.includes(raw as GameFormat)) {
+    return raw as GameFormat;
+  }
+  // Safe legacy query-param fallback
+  if (raw === "doubles" || raw === "mixed") {
+    return "doubles_all";
+  }
+  return DEFAULT_QUIZ_ANSWERS.gameFormat;
+}
+
+function normalizePreferredWeight(raw: string | undefined): PreferredWeight {
+  if (!raw) return DEFAULT_QUIZ_ANSWERS.preferredWeight;
+  if (raw === "recommend") return "any";
+  if (["5u", "4u", "3u", "any"].includes(raw)) {
+    return raw as PreferredWeight;
+  }
+  return DEFAULT_QUIZ_ANSWERS.preferredWeight;
+}
 
 export function serializeQuizAnswers(answers: QuizAnswers): string {
   const params = new URLSearchParams();
@@ -43,10 +71,7 @@ export function parseQuizAnswers(searchParams: Record<string, string | string[] 
     ? expParam
     : DEFAULT_QUIZ_ANSWERS.experience;
 
-  const fmtParam = getParam("fmt") as GameFormat;
-  const gameFormat: GameFormat = ["singles", "doubles", "mixed"].includes(fmtParam)
-    ? fmtParam
-    : DEFAULT_QUIZ_ANSWERS.gameFormat;
+  const gameFormat = normalizeGameFormat(getParam("fmt"));
 
   const styleParam = getParam("style") as PlayStyle;
   const playStyle: PlayStyle = ["attacking", "all_round", "speed_control"].includes(styleParam)
@@ -69,10 +94,7 @@ export function parseQuizAnswers(searchParams: Record<string, string | string[] 
     }
   }
 
-  const wParam = getParam("w") as PreferredWeight;
-  const preferredWeight: PreferredWeight = ["5u", "4u", "3u", "any"].includes(wParam)
-    ? wParam
-    : DEFAULT_QUIZ_ANSWERS.preferredWeight;
+  const preferredWeight = normalizePreferredWeight(getParam("w"));
 
   const bParam = getParam("b") as PriceTier;
   const budget: PriceTier = ["budget", "mid", "high"].includes(bParam)

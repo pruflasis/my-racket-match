@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { Noto_Sans_Thai, Plus_Jakarta_Sans } from "next/font/google";
 import { getMessages, setRequestLocale } from "next-intl/server";
@@ -7,7 +7,16 @@ import { routing, type Locale } from "@/i18n/routing";
 import { siteConfig } from "@/config/site";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { GearStorageProvider } from "@/lib/storage/gear-storage";
+import { CompareFloatingBar } from "@/components/common/CompareFloatingBar";
 import "../globals.css";
+
+export const viewport: Viewport = {
+  themeColor: "#059669",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 const notoThai = Noto_Sans_Thai({
   subsets: ["thai", "latin"],
@@ -64,6 +73,15 @@ export async function generateMetadata({
       locale: isThai ? "th_TH" : "en_US",
       type: "website",
     },
+    appleWebApp: {
+      capable: true,
+      title: siteConfig.name,
+      statusBarStyle: "default",
+    },
+    icons: {
+      icon: "/icon.svg",
+      apple: "/icon.svg",
+    },
   };
 }
 
@@ -84,13 +102,16 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
   return (
     <html
       lang={locale}
-      className={`h-full scroll-smooth ${plusJakarta.variable} ${notoThai.variable}`}
+      className={`h-full scroll-smooth overflow-x-hidden ${plusJakarta.variable} ${notoThai.variable}`}
     >
-      <body className="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased selection:bg-emerald-600 selection:text-white">
+      <body className="flex min-h-dvh flex-col overflow-x-hidden bg-slate-50 text-slate-900 antialiased selection:bg-emerald-600 selection:text-white">
         <NextIntlClientProvider locale={locale} messages={messages}>
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <Footer />
+          <GearStorageProvider>
+            <Navbar />
+            <main className="flex-1 overflow-x-clip">{children}</main>
+            <Footer />
+            <CompareFloatingBar />
+          </GearStorageProvider>
         </NextIntlClientProvider>
       </body>
     </html>

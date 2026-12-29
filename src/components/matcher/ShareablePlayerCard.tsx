@@ -43,8 +43,8 @@ export function ShareablePlayerCard({ result, locale }: ShareablePlayerCardProps
   ];
 
   return (
-    <div className="flex flex-col items-center">
-      <div className="relative w-full max-w-[340px] aspect-[9/16] rounded-3xl overflow-hidden shadow-2xl border-4 border-slate-900 bg-gradient-to-b from-slate-950 via-slate-900 to-emerald-950 p-6 flex flex-col justify-between text-white select-none">
+    <div className="flex w-full flex-col items-center">
+      <div className="relative flex aspect-[9/16] w-full max-w-[320px] sm:max-w-[340px] flex-col justify-between overflow-hidden rounded-3xl border-4 border-slate-900 bg-gradient-to-b from-slate-950 via-slate-900 to-emerald-950 p-5 sm:p-6 text-white shadow-2xl select-none">
         <div className="absolute inset-2 rounded-2xl border border-emerald-500/20 pointer-events-none" />
 
         <div className="relative z-10 text-center">
@@ -102,12 +102,12 @@ export function ShareablePlayerCard({ result, locale }: ShareablePlayerCardProps
         </div>
       </div>
 
-      <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3 w-full max-w-[340px]">
+      <div className="mt-6 flex w-full max-w-[340px] flex-col items-center justify-center gap-3 sm:flex-row">
         <button
           type="button"
           onClick={handleShare}
           disabled={isProcessing}
-          className="flex-1 w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-5 py-3.5 text-sm font-bold text-white shadow-md shadow-emerald-600/30 transition-all hover:bg-emerald-500 active:scale-98 disabled:opacity-50 cursor-pointer"
+          className="inline-flex min-h-11 w-full flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-md shadow-emerald-600/30 transition-all hover:bg-emerald-500 active:scale-[0.98] disabled:opacity-50"
         >
           {isProcessing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Share2 className="h-4 w-4" />}
           <span>{isTh ? "แชร์การ์ดนักกีฬา" : "Share Player Card"}</span>
@@ -117,7 +117,7 @@ export function ShareablePlayerCard({ result, locale }: ShareablePlayerCardProps
           type="button"
           onClick={handleDownload}
           disabled={isProcessing}
-          className="flex-1 w-full inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-300 bg-white px-5 py-3.5 text-sm font-bold text-slate-800 shadow-xs transition-colors hover:bg-slate-50 active:scale-98 disabled:opacity-50 cursor-pointer"
+          className="inline-flex min-h-11 w-full flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-800 shadow-xs transition-colors hover:bg-slate-50 active:scale-[0.98] disabled:opacity-50"
         >
           <Download className="h-4 w-4 text-slate-600" />
           <span>{isTh ? "บันทึกรูปภาพ (PNG)" : "Download PNG"}</span>

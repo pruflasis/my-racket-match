@@ -43,12 +43,12 @@ export function RadarChart({ metrics, locale = "th", size = 320 }: RadarChartPro
   const dataPolygonPath = dataPoints.map((p) => `${p.x},${p.y}`).join(" ");
 
   return (
-    <div className="flex flex-col items-center justify-center">
+    <div className="flex w-full flex-col items-center justify-center overflow-hidden">
       <svg
         width={size}
         height={size}
         viewBox="0 0 320 320"
-        className="overflow-visible select-none drop-shadow-xs"
+        className="h-auto w-full max-w-[300px] select-none overflow-visible drop-shadow-xs"
         aria-label="Badminton performance radar chart"
       >
         {/* Background Web Polygons */}

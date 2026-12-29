@@ -25,3 +25,11 @@
   - Text: High-contrast legible charcoal (`text-slate-900`) and friendly muted descriptions (`text-slate-600`).
 - Typography: Always pair `Noto_Sans_Thai` with `Plus_Jakarta_Sans` via Google Fonts in root layout for crisp, modern Thai/English reading.
 - Card & Controls: Generous padding, rounded corners (`rounded-2xl`), subtle border lines (`border-slate-200/80`), tactile active states, and zero layout shift (CLS = 0).
+
+## 5. Strict Cross-Platform Responsive & Mobile-First PWA Standard
+- Universal Viewport Support: Every page and component MUST render flawlessly across small phones (320px–390px), large phones (430px), tablets/iPads (768px–1024px), and desktop monitors (1280px–1920px+).
+- In-App Browser Safety (LINE / Facebook / Instagram / iOS Safari):
+  - Use dynamic viewport units (`min-h-dvh`) instead of `100vh` so mobile address bars never cover bottom buttons.
+  - Prevent horizontal scroll leaks (`overflow-x-hidden` on root wrapper; wrap wide comparison tables in smooth horizontal scroll containers with visual cues).
+  - Minimum touch target size of `44x44px` (`min-h-11`) on all interactive buttons, filter chips, and quiz cards.
+- Brand Icon & PWA Readiness: Use the custom SVG shield-shuttlecock-sweetspot `<BrandLogo />` across Navbar, Footer, `src/app/icon.svg`, and `src/app/manifest.ts` so users on iOS/Android can "Add to Home Screen" like a native app.

@@ -59,12 +59,25 @@ export async function MatchResultsLoader({
           <span>{isTh ? playerTitle.titleTh : playerTitle.titleEn}</span>
         </div>
 
-        <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+        <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
           {t("resultsTitle")}
         </h1>
         <p className="mt-3 text-sm sm:text-base leading-relaxed text-slate-600">
           {t("resultsSubtitle")}
         </p>
+
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-bold text-emerald-800">
+            {isTh ? "น้ำหนักแนะนำ:" : "Recommended Weight:"} {analysis.recommendedWeightU}
+          </span>
+          {analysis.budgetFallbackUsed && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 font-semibold text-sky-800">
+              {isTh
+                ? "ไม่พบรุ่นในงบที่เลือก แสดงรุ่นใกล้เคียงที่คุ้มค่าที่สุดแทน"
+                : "No model in selected budget; showing closest high-score fallback"}
+            </span>
+          )}
+        </div>
 
         {hasInjuryRisk && (
           <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50/80 p-4 text-left shadow-xs">
@@ -116,12 +129,12 @@ export async function MatchResultsLoader({
       </section>
 
       {/* Retake Quiz CTA Button */}
-      <div className="mt-14 flex justify-center">
+      <div className="mt-12 sm:mt-14 flex justify-center">
         <Link
           href="/match"
-          className="inline-flex items-center gap-2 rounded-2xl border border-slate-300 bg-white px-7 py-3.5 text-sm font-bold text-slate-800 shadow-xs transition-colors hover:bg-slate-50 active:scale-98"
+          className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-slate-300 bg-white px-7 py-3 text-sm font-bold text-slate-800 shadow-xs transition-colors hover:bg-slate-50 active:scale-[0.98]"
         >
-          <RotateCcw className="h-4 w-4 text-slate-600" />
+          <RotateCcw className="h-4 w-4 shrink-0 text-slate-600" />
           <span>{t("retakeQuiz")}</span>
         </Link>
       </div>

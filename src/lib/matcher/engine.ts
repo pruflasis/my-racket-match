@@ -5,212 +5,243 @@ import type {
   RadarMetrics,
   MatchAnalysisResult,
 } from "./types";
-import type { ShaftFlex, BalanceType } from "@/types/database";
+import type { ShaftFlex, BalanceType, PriceTier } from "@/types/database";
 import { recommendStringAndTension, computePlayerTitle } from "./recommender-helpers";
+import {
+  hasActiveInjury,
+  resolveRecommendedWeight,
+  buildInjuryNotice,
+  buildPersonalizedReason,
+  pickWithRoleReason,
+} from "./reason-helpers";
 
 export { recommendStringAndTension, computePlayerTitle };
 
-// 1. Scoring Engine
+const norm100 = (val: number | null | undefined, def: number) => {
+  if (val === null || val === undefined) return def;
+  return Math.min(100, Math.max(0, val <= 10 ? val * 10 : val));
+};
+
+// Dim 1: Shaft Flex & Stamina (30%)
+function computeTargetFlex(answers: QuizAnswers): ShaftFlex {
+  const inj = hasActiveInjury(answers);
+  if (answers.experience === "beginner" || inj.elbow || inj.shoulder) {
+    return answers.experience === "beginner" ? "flexible" : "medium";
+  }
+  if (answers.frequency === "1_2_days") {
+    return answers.playStyle === "attacking" ? "medium" : "flexible";
+  }
+  if (answers.experience === "competitive" || answers.experience === "advanced") {
+    return answers.playStyle === "attacking" || answers.gameFormat === "doubles_rear"
+      ? "stiff"
+      : "medium";
+  }
+  return answers.playStyle === "attacking" ? "medium" : "flexible";
+}
+
+function scoreFlex(flex: ShaftFlex | null, target: ShaftFlex): number {
+  if (!flex) return 70;
+  if (flex === target) return 100;
+  return target === "medium" || flex === "medium" ? 80 : 48;
+}
+
+// Dim 2: Balance & Court Role (25%)
+function computeTargetBalance(answers: QuizAnswers): { primary: BalanceType; secondary: BalanceType } {
+  if (answers.gameFormat === "doubles_front") {
+    return answers.playStyle === "attacking"
+      ? { primary: "even", secondary: "head_light" }
+      : { primary: "head_light", secondary: "even" };
+  }
+  if (answers.gameFormat === "doubles_rear") {
+    return answers.playStyle === "speed_control"
+      ? { primary: "even", secondary: "head_heavy" }
+      : { primary: "head_heavy", secondary: "even" };
+  }
+  if (answers.gameFormat === "singles") {
+    if (answers.playStyle === "speed_control") return { primary: "even", secondary: "head_light" };
+    if (answers.playStyle === "attacking") return { primary: "head_heavy", secondary: "even" };
+    return { primary: "even", secondary: "head_heavy" };
+  }
+  if (answers.playStyle === "attacking") return { primary: "even", secondary: "head_heavy" };
+  if (answers.playStyle === "speed_control") return { primary: "head_light", secondary: "even" };
+  return { primary: "even", secondary: "head_light" };
+}
+
+function scoreBalance(balance: BalanceType | null, target: { primary: BalanceType; secondary: BalanceType }): number {
+  if (!balance) return 70;
+  if (balance === target.primary) return 100;
+  return balance === target.secondary ? 85 : 55;
+}
+
+// Dim 3: Weight & Maneuverability (20%)
+function scoreWeight(weightU: string | null, targetWeight: "5u" | "4u" | "3u"): number {
+  const w = (weightU || "4U").toUpperCase();
+  if (targetWeight === "5u") return w.includes("5U") ? 100 : w.includes("4U") ? 80 : 48;
+  if (targetWeight === "4u") return w.includes("4U") ? 100 : 78;
+  return w.includes("3U") ? 100 : w.includes("4U") ? 82 : 50;
+}
+
+// Dim 4: Skill-Adjusted Performance (25%)
+function scorePerformance(racket: RacketWithRelations, answers: QuizAnswers): number {
+  const power = norm100(racket.power_score, 82);
+  const speed = norm100(racket.speed_score, 84);
+  const control = norm100(racket.control_score, 84);
+  const forgiveness = norm100(racket.forgiveness_score, 85);
+
+  if (answers.experience === "beginner") return forgiveness * 0.65 + control * 0.2 + speed * 0.15;
+  if (answers.playStyle === "attacking" || answers.gameFormat === "doubles_rear") {
+    return power * 0.55 + speed * 0.2 + control * 0.15 + forgiveness * 0.1;
+  }
+  if (answers.playStyle === "speed_control" || answers.gameFormat === "doubles_front") {
+    return speed * 0.5 + control * 0.3 + forgiveness * 0.15 + power * 0.05;
+  }
+  return control * 0.4 + forgiveness * 0.25 + speed * 0.2 + power * 0.15;
+}
+
+// Targeted Injury Protection Penalties
+function computeInjuryPenalty(racket: RacketWithRelations, answers: QuizAnswers): number {
+  const inj = hasActiveInjury(answers);
+  const w = (racket.weight_u || "4U").toUpperCase();
+  let penalty = 0;
+  if (inj.elbow && racket.shaft_flex === "stiff") penalty += 30;
+  if (inj.wrist) {
+    if (w.includes("3U")) penalty += 25;
+    if (racket.balance_type === "head_heavy") penalty += 15;
+  }
+  if (inj.shoulder) {
+    if (racket.shaft_flex === "stiff") penalty += 20;
+    if (w.includes("3U") && racket.balance_type === "head_heavy") penalty += 20;
+  }
+  return Math.min(60, penalty);
+}
+
+// 1. Scoring Engine V3
 export function computeRacketMatchScore(
   racket: RacketWithRelations,
   answers: QuizAnswers
 ): { score: number; breakdown: ScoredRacket["breakdown"] } {
-  let targetFlex: ShaftFlex = "medium";
-  if (answers.experience === "beginner") {
-    targetFlex = "flexible";
-  } else if (answers.experience === "competitive" || answers.experience === "advanced") {
-    targetFlex = answers.playStyle === "attacking" ? "stiff" : "medium";
-  } else {
-    targetFlex = answers.playStyle === "attacking" ? "medium" : "flexible";
-  }
-
-  let flexScore = 70;
-  if (racket.shaft_flex === targetFlex) {
-    flexScore = 100;
-  } else if (
-    (targetFlex === "flexible" && racket.shaft_flex === "medium") ||
-    (targetFlex === "stiff" && racket.shaft_flex === "medium") ||
-    (targetFlex === "medium" && racket.shaft_flex !== null)
-  ) {
-    flexScore = 80;
-  } else {
-    flexScore = 50;
-  }
-
-  let targetBalance: BalanceType = "even";
-  if (answers.playStyle === "attacking") {
-    targetBalance = "head_heavy";
-  } else if (answers.playStyle === "speed_control") {
-    targetBalance = "head_light";
-  } else {
-    targetBalance = "even";
-  }
-
-  let balanceScore = 70;
-  if (racket.balance_type === targetBalance) {
-    balanceScore = 100;
-  } else if (
-    (targetBalance === "even" && racket.balance_type !== null) ||
-    (targetBalance !== "even" && racket.balance_type === "even")
-  ) {
-    balanceScore = 80;
-  } else {
-    balanceScore = 55;
-  }
-
-  const racketWeight = racket.weight_u?.toUpperCase() || "4U";
-  let weightScore = 75;
-  if (answers.preferredWeight === "any") {
-    weightScore = 95;
-  } else if (answers.preferredWeight === "5u") {
-    weightScore = racketWeight.includes("5U") ? 100 : racketWeight.includes("4U") ? 80 : 50;
-  } else if (answers.preferredWeight === "4u") {
-    weightScore = racketWeight.includes("4U") ? 100 : 80;
-  } else if (answers.preferredWeight === "3u") {
-    weightScore = racketWeight.includes("3U") ? 100 : racketWeight.includes("4U") ? 80 : 50;
-  }
-
-  const rawForgiveness = racket.forgiveness_score ?? 80;
-  const normalizedForgiveness = rawForgiveness <= 10 ? rawForgiveness * 10 : rawForgiveness;
-  const forgivenessScore = Math.min(100, Math.max(0, normalizedForgiveness));
-
-  const baseScore =
-    flexScore * 0.3 +
-    balanceScore * 0.3 +
-    weightScore * 0.2 +
-    forgivenessScore * 0.2;
-
-  // Injury Penalty Logic (-25 for stiff, -20 for head_heavy 3U)
-  let penalty = 0;
-  const hasInjuries = answers.injuries.some((inj) =>
-    ["wrist", "elbow", "shoulder"].includes(inj)
-  );
-
-  if (hasInjuries) {
-    if (racket.shaft_flex === "stiff") {
-      penalty += 25;
-    }
-    if (racket.balance_type === "head_heavy" && racketWeight.includes("3U")) {
-      penalty += 20;
-    }
-  }
-
-  const finalScore = Math.round(Math.max(30, Math.min(99, baseScore - penalty)));
-
-  return {
-    score: finalScore,
-    breakdown: {
-      flexScore,
-      balanceScore,
-      weightScore,
-      forgivenessScore,
-      penalty,
-    },
-  };
+  const flexScore = scoreFlex(racket.shaft_flex, computeTargetFlex(answers));
+  const balanceScore = scoreBalance(racket.balance_type, computeTargetBalance(answers));
+  const weightScore = scoreWeight(racket.weight_u, resolveRecommendedWeight(answers));
+  const performanceScore = Math.round(scorePerformance(racket, answers));
+  const baseScore = flexScore * 0.3 + balanceScore * 0.25 + weightScore * 0.2 + performanceScore * 0.25;
+  const penalty = computeInjuryPenalty(racket, answers);
+  const score = Math.round(Math.max(25, Math.min(99, baseScore - penalty)));
+  return { score, breakdown: { flexScore, balanceScore, weightScore, performanceScore, penalty } };
 }
 
 // 2. Radar Metrics Calculator (0-100)
-export function computeRadarMetrics(
-  racket: RacketWithRelations
-): RadarMetrics {
-  const norm = (val: number | null | undefined, def: number) => {
-    if (val === null || val === undefined) return def;
-    return val <= 10 ? val * 10 : Math.min(100, Math.max(0, val));
-  };
+export function computeRadarMetrics(racket: RacketWithRelations): RadarMetrics {
+  const power = norm100(racket.power_score, 82);
+  const speed = norm100(racket.speed_score, 84);
+  const control = norm100(racket.control_score, 85);
+  const forgiveness = norm100(racket.forgiveness_score, 85);
 
-  const power = norm(racket.power_score, 82);
-  const speed = norm(racket.speed_score, 84);
-  const control = norm(racket.control_score, 85);
-  const forgiveness = norm(racket.forgiveness_score, 85);
-
-  let comfort = 85;
+  let comfort = 84;
   if (racket.shaft_flex === "flexible") comfort += 10;
   if (racket.shaft_flex === "stiff") comfort -= 20;
-  if (racket.weight_u?.includes("5U")) comfort += 8;
-  if (racket.weight_u?.includes("3U")) comfort -= 12;
-  if (racket.balance_type === "head_light") comfort += 5;
+  if (racket.weight_u?.toUpperCase().includes("5U")) comfort += 8;
+  if (racket.weight_u?.toUpperCase().includes("3U")) comfort -= 12;
+  if (racket.balance_type === "head_light") comfort += 6;
   if (racket.balance_type === "head_heavy") comfort -= 8;
 
-  const armComfort = Math.min(98, Math.max(45, comfort));
-
-  return { power, speed, control, forgiveness, armComfort };
+  return { power, speed, control, forgiveness, armComfort: Math.min(98, Math.max(40, comfort)) };
 }
 
-const PLAY_STYLE_NAMES: Record<string, { th: string; en: string }> = {
-  attacking: {
-    th: "สายบุกตบหนัก (Power Attacker)",
-    en: "Power Attacker",
-  },
-  all_round: {
-    th: "สายควบคุมรอบคอร์ท (All-Around)",
-    en: "All-Around Playmaker",
-  },
-  speed_control: {
-    th: "สายสปีด ดาดเร็ว & โต้กลับ (Speed & Counter)",
-    en: "Speed & Counter",
-  },
+const ADJACENT_BUDGET: Record<PriceTier, PriceTier[]> = {
+  budget: ["budget", "mid", "high"],
+  mid: ["mid", "budget", "high"],
+  high: ["high", "mid", "budget"],
 };
 
-// 3. Build Final Recommendation Package
+// 3. Budget-Aware Recommendation Selector
+export function selectTopRecommendations(
+  sorted: ScoredRacket[],
+  answers: QuizAnswers
+): {
+  bestMatch: ScoredRacket;
+  bestValue: ScoredRacket;
+  proUpgrade: ScoredRacket;
+  budgetFallbackUsed: boolean;
+} {
+  const priority = ADJACENT_BUDGET[answers.budget];
+  const inPreferredBudget = sorted.filter((item) => item.racket.price_tier === answers.budget);
+
+  let rawBest = inPreferredBudget[0];
+  let budgetFallbackUsed = false;
+
+  if (!rawBest) {
+    budgetFallbackUsed = true;
+    for (const tier of priority) {
+      const candidate = sorted.find((item) => item.racket.price_tier === tier);
+      if (candidate) {
+        rawBest = candidate;
+        break;
+      }
+    }
+    rawBest = rawBest || sorted[0];
+  }
+
+  const others = sorted.filter((item) => item.racket.id !== rawBest.racket.id);
+  const valuePool = others.filter(
+    (item) => item.racket.price_tier !== "high" && item.racket.price_thb <= rawBest.racket.price_thb + 300
+  );
+  const rawValue =
+    valuePool[0] ||
+    others.find((item) => item.racket.price_tier === "budget") ||
+    others.find((item) => item.racket.price_tier === "mid") ||
+    others[0] ||
+    rawBest;
+
+  const remaining = others.filter((item) => item.racket.id !== rawValue.racket.id);
+  const rawUpgrade =
+    remaining.find((item) => item.racket.price_tier === "high") ||
+    remaining[0] ||
+    others[0] ||
+    rawBest;
+
+  return {
+    bestMatch: pickWithRoleReason(rawBest, answers, "best_match", budgetFallbackUsed),
+    bestValue: pickWithRoleReason(rawValue, answers, "best_value", false),
+    proUpgrade: pickWithRoleReason(rawUpgrade, answers, "pro_upgrade", false),
+    budgetFallbackUsed,
+  };
+}
+
+// 4. Build Final Recommendation Package
 export function generateMatchResults(
   rackets: RacketWithRelations[],
   answers: QuizAnswers
 ): MatchAnalysisResult {
-  const styleInfo = PLAY_STYLE_NAMES[answers.playStyle] || {
-    th: answers.playStyle,
-    en: answers.playStyle,
-  };
-
   const scoredRackets: ScoredRacket[] = rackets.map((racket) => {
     const { score, breakdown } = computeRacketMatchScore(racket, answers);
     const radar = computeRadarMetrics(racket);
-
-    let reasonTh = `ความเข้ากันได้ ${score}% เหมาะสมกับผู้เล่น${styleInfo.th}`;
-    let reasonEn = `${score}% compatibility match for ${styleInfo.en} playstyle`;
-
-    if (breakdown.penalty > 0) {
-      reasonTh += " (ปรับลดคะแนนเพื่อความปลอดภัยของข้อต่อและกล้ามเนื้อ)";
-      reasonEn += " (Joint protection safety adjustment applied)";
-    }
-
+    const { reasonTh, reasonEn } = buildPersonalizedReason(
+      racket,
+      score,
+      answers,
+      breakdown.penalty,
+      "best_match"
+    );
     return { racket, score, breakdown, reasonTh, reasonEn, radar };
   });
 
-  const sorted = [...scoredRackets].sort((a, b) => b.score - a.score);
-  const bestMatch = sorted[0];
-
-  const valueCandidates = sorted.filter(
-    (item) => item.racket.id !== bestMatch?.racket?.id && item.racket.price_tier !== "high"
-  );
-  const bestValue = valueCandidates[0] || sorted[1] || bestMatch;
-
-  const upgradeCandidates = sorted.filter(
-    (item) =>
-      item.racket.id !== bestMatch?.racket?.id &&
-      item.racket.id !== bestValue?.racket?.id &&
-      item.racket.price_tier === "high"
-  );
-  const proUpgrade = upgradeCandidates[0] || sorted[2] || sorted[1] || bestMatch;
-
-  const playerTitle = computePlayerTitle(answers);
-  const stringRecommendation = recommendStringAndTension(answers);
-  const hasInjuryRisk = answers.injuries.some((inj) =>
-    ["wrist", "elbow", "shoulder"].includes(inj)
-  );
+  const sorted = [...scoredRackets].sort((a, b) => b.score - a.score || a.racket.price_thb - b.racket.price_thb);
+  const { bestMatch, bestValue, proUpgrade, budgetFallbackUsed } = selectTopRecommendations(sorted, answers);
+  const inj = hasActiveInjury(answers);
+  const notice = buildInjuryNotice(answers);
 
   return {
-    playerTitle,
+    playerTitle: computePlayerTitle(answers),
     bestMatch,
     bestValue,
     proUpgrade,
-    stringRecommendation,
-    hasInjuryRisk,
-    injuryNoticeTh: hasInjuryRisk
-      ? "ระบบหักคะแนนไม้ก้านแข็งและไม้หัวหนัก 3U เพื่อปกป้องข้อมือและข้อศอกของคุณจากอาการบาดเจ็บเรื้อรัง"
-      : undefined,
-    injuryNoticeEn: hasInjuryRisk
-      ? "Safety penalty applied to stiff and heavy 3U frames to protect your joints and prevent tennis elbow."
-      : undefined,
+    stringRecommendation: recommendStringAndTension(answers),
+    hasInjuryRisk: inj.any,
+    injuryNoticeTh: notice.th,
+    injuryNoticeEn: notice.en,
+    budgetFallbackUsed,
+    recommendedWeightU: resolveRecommendedWeight(answers).toUpperCase(),
   };
 }
 
