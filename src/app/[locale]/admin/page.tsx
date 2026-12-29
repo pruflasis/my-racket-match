@@ -1,7 +1,7 @@
-import { Suspense } from "react";
 import { setRequestLocale } from "next-intl/server";
-import { AdminDashboardLoader } from "./AdminDashboardLoader";
-import { AdminDashboardSkeleton } from "./AdminDashboardSkeleton";
+import { AdminShell } from "@/components/admin/AdminShell";
+import { DashboardAnalytics } from "@/components/admin/DashboardAnalytics";
+import { getAnalyticsSummary } from "@/lib/admin/service-analytics";
 
 export const dynamic = "force-dynamic";
 
@@ -16,10 +16,13 @@ export default async function AdminDashboardPage({
   const { locale } = await params;
   setRequestLocale(locale);
 
+  const summary = await getAnalyticsSummary();
+
   return (
-    <Suspense fallback={<AdminDashboardSkeleton />}>
-      <AdminDashboardLoader locale={locale} />
-    </Suspense>
+    <AdminShell locale={locale}>
+      <DashboardAnalytics summary={summary} />
+    </AdminShell>
   );
 }
+
 

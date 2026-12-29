@@ -20,11 +20,12 @@ export interface AdSlotConfig {
 
 export interface AdsConfig {
   enabled: boolean;
-  provider: "adsense" | "custom";
+  provider: "adsense" | "custom" | "mock";
   googleAdsenseClientId?: string;
   slots: {
     homeBottom: AdSlotConfig;
     matchResults: AdSlotConfig;
+    gearCatalog: AdSlotConfig;
     specCompare: AdSlotConfig;
   };
 }
@@ -89,6 +90,11 @@ export const siteConfig: SiteConfig = {
         slotId: "slot-match-results-02",
         minHeight: 250,
         format: "rectangle",
+      },
+      gearCatalog: {
+        slotId: "slot-gear-catalog-04",
+        minHeight: 120,
+        format: "horizontal",
       },
       specCompare: {
         slotId: "slot-spec-compare-03",
