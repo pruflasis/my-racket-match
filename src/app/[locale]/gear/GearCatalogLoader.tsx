@@ -11,15 +11,15 @@ export async function GearCatalogLoader({ locale }: GearCatalogLoaderProps) {
   const brands = extractBrandsFromRackets(allRackets);
 
   return (
-    <div className="flex flex-col gap-8 pb-12">
+    <div className="flex flex-col gap-6 pb-12">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-4">
+        <AdSlot slotKey="gearCatalog" />
+      </div>
       <GearCatalogClient
         initialRackets={allRackets}
         brands={brands}
         locale={locale}
       />
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <AdSlot slotKey="gearCatalog" />
-      </div>
     </div>
   );
 }

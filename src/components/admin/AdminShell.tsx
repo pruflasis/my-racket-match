@@ -46,7 +46,7 @@ export async function AdminShell({ locale, children }: AdminShellProps) {
   }
 
   return (
-    <div className="min-h-dvh bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="min-h-dvh bg-slate-50 text-slate-900">
       <AdminNav userEmail={auth.email || "Admin"} role={auth.role || "editor"} />
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         {children}

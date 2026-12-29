@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { QuizProgressBar } from "./QuizProgressBar";
@@ -16,43 +16,50 @@ import { ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
 export function MatchQuizClient() {
   const t = useTranslations("matcher");
   const router = useRouter();
+  const [, startTransition] = useTransition();
   const [step, setStep] = useState(1);
   const [answers, setAnswers] = useState<QuizAnswers>(DEFAULT_QUIZ_ANSWERS);
 
   const totalSteps = 7;
 
   const handleNext = () => {
-    if (step < totalSteps) {
-      setStep((prev) => prev + 1);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else {
-      const queryString = serializeQuizAnswers(answers);
-      router.push(`/match/results?${queryString}`);
-    }
+    startTransition(() => {
+      if (step < totalSteps) {
+        setStep((prev) => prev + 1);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        const queryString = serializeQuizAnswers(answers);
+        router.push(`/match/results?${queryString}`);
+      }
+    });
   };
 
   const handleBack = () => {
-    if (step > 1) {
-      setStep((prev) => prev - 1);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+    startTransition(() => {
+      if (step > 1) {
+        setStep((prev) => prev - 1);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
   };
 
   const handleInjuryToggle = (id: string) => {
-    const inj = id as InjuryType;
-    let nextInjuries: InjuryType[];
-    if (inj === "none") {
-      nextInjuries = ["none"];
-    } else {
-      const filtered = answers.injuries.filter((i) => i !== "none");
-      if (filtered.includes(inj)) {
-        nextInjuries = filtered.filter((i) => i !== inj);
-        if (nextInjuries.length === 0) nextInjuries = ["none"];
+    startTransition(() => {
+      const inj = id as InjuryType;
+      let nextInjuries: InjuryType[];
+      if (inj === "none") {
+        nextInjuries = ["none"];
       } else {
-        nextInjuries = [...filtered, inj];
+        const filtered = answers.injuries.filter((i) => i !== "none");
+        if (filtered.includes(inj)) {
+          nextInjuries = filtered.filter((i) => i !== inj);
+          if (nextInjuries.length === 0) nextInjuries = ["none"];
+        } else {
+          nextInjuries = [...filtered, inj];
+        }
       }
-    }
-    setAnswers((prev) => ({ ...prev, injuries: nextInjuries }));
+      setAnswers((prev) => ({ ...prev, injuries: nextInjuries }));
+    });
   };
 
   const currentContent = getStepConfig(

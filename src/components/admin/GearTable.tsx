@@ -63,12 +63,12 @@ export function GearTable({ initialItems, brands }: GearTableProps) {
           <input
             type="text" value={search} onChange={(e) => setSearch(e.target.value)}
             placeholder={t("searchPlaceholder")}
-            className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-10 pr-4 text-xs"
+            className="w-full rounded-xl border border-slate-300 bg-white py-2 pl-10 pr-4 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
           />
         </div>
         <select
           value={selectedBrand} onChange={(e) => setSelectedBrand(e.target.value)}
-          className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs"
+          className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 font-medium focus:border-emerald-500 focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
         >
           <option value="all">{t("filterAllBrands")}</option>
           {brands.map((b) => (<option key={b.id} value={b.id}>{b.name}</option>))}

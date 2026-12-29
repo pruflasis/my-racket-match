@@ -101,6 +101,11 @@ export async function MatchResultsLoader({
         </div>
       </section>
 
+      {/* Prominent Partner Spotlight Banner */}
+      <section className="mt-10">
+        <AdSlot slotKey="matchResults" />
+      </section>
+
       {/* Performance Radar & Strings vs Viral Player Card */}
       <section className="mt-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-7 flex flex-col gap-8">
@@ -138,10 +143,6 @@ export async function MatchResultsLoader({
           <span>{t("retakeQuiz")}</span>
         </Link>
       </div>
-
-      <section className="mt-12">
-        <AdSlot slotKey="matchResults" />
-      </section>
     </div>
   );
 }

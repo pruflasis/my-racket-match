@@ -13,7 +13,7 @@ const DEFAULT_BANNERS: SponsorBanner[] = [
     imageUrl: "https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=1200&q=80",
     targetUrl: "https://shopee.co.th/yonex_thailand",
     isActive: true,
-    clicksCount: 42,
+    clicksCount: 0,
   },
   {
     id: "sp-gear-catalog",
@@ -22,7 +22,7 @@ const DEFAULT_BANNERS: SponsorBanner[] = [
     imageUrl: "https://images.unsplash.com/photo-1613918108466-292b78a8ef95?auto=format&fit=crop&w=1200&q=80",
     targetUrl: "https://shopee.co.th/victor_thailand",
     isActive: true,
-    clicksCount: 28,
+    clicksCount: 0,
   },
   {
     id: "sp-spec-compare",
@@ -31,7 +31,7 @@ const DEFAULT_BANNERS: SponsorBanner[] = [
     imageUrl: "https://images.unsplash.com/photo-1521537634581-0dced2fee2ef?auto=format&fit=crop&w=1200&q=80",
     targetUrl: "https://shopee.co.th/lining_thailand",
     isActive: true,
-    clicksCount: 19,
+    clicksCount: 0,
   },
   {
     id: "sp-home-bottom",
@@ -40,7 +40,16 @@ const DEFAULT_BANNERS: SponsorBanner[] = [
     imageUrl: "https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=1200&q=80",
     targetUrl: "https://www.supersports.co.th",
     isActive: true,
-    clicksCount: 35,
+    clicksCount: 0,
+  },
+  {
+    id: "sp-popup",
+    slotKey: "popup",
+    sponsorName: "Special Badminton Pro-Shop Exclusive",
+    imageUrl: "https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=1200&q=80",
+    targetUrl: "https://shopee.co.th",
+    isActive: false,
+    clicksCount: 0,
   },
 ];
 
@@ -51,6 +60,32 @@ const globalSponsorSettings: SponsorSettings = {
 };
 
 export async function getSponsorSettings(): Promise<SponsorSettings> {
+  try {
+    const supabase = await createClient();
+    const { data: logs } = await supabase
+      .from("click_logs")
+      .select("player_style_tag")
+      .eq("platform", "sponsor");
+
+    const slotCounts: Record<string, number> = {};
+    if (logs && logs.length > 0) {
+      for (const log of logs) {
+        const tag = log.player_style_tag || "";
+        if (tag.startsWith("slot:")) {
+          const slot = tag.replace("slot:", "").trim();
+          slotCounts[slot] = (slotCounts[slot] || 0) + 1;
+        }
+      }
+    }
+
+    // Map real clicks to banners
+    for (const banner of globalSponsorSettings.banners) {
+      banner.clicksCount = slotCounts[banner.slotKey] || 0;
+    }
+  } catch {
+    // Graceful fallback to in-memory counts
+  }
+
   return globalSponsorSettings;
 }
 

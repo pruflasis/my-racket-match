@@ -51,7 +51,7 @@ export interface AffiliateFormData {
   is_active: boolean;
 }
 
-export type AdSlotKey = "matchResults" | "gearCatalog" | "specCompare" | "homeBottom";
+export type AdSlotKey = "matchResults" | "gearCatalog" | "specCompare" | "homeBottom" | "popup";
 
 export interface SponsorBanner {
   id: string;

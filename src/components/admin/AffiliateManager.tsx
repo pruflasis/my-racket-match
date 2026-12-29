@@ -149,11 +149,11 @@ export function AffiliateManager({ initialLinks, gearItems }: AffiliateManagerPr
             </div>
             <form onSubmit={handleSubmit} className="mt-4 space-y-3 text-xs">
               <div>
-                <label className="font-semibold text-slate-700">เลือกรุ่นไม้แบด</label>
+                <label className="font-bold text-slate-700">เลือกรุ่นไม้แบด *</label>
                 <select
                   value={form.gear_id}
                   onChange={(e) => setForm({ ...form, gear_id: e.target.value })}
-                  className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-1.5"
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-emerald-500 focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                 >
                   {gearItems.map((g) => (
                     <option key={g.id} value={g.id}>{g.model_name}</option>
@@ -162,11 +162,11 @@ export function AffiliateManager({ initialLinks, gearItems }: AffiliateManagerPr
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="font-semibold text-slate-700">แพลตฟอร์ม</label>
+                  <label className="font-bold text-slate-700">แพลตฟอร์ม *</label>
                   <select
                     value={form.platform}
                     onChange={(e) => setForm({ ...form, platform: e.target.value as AffiliatePlatform })}
-                    className="mt-1 w-full rounded-lg border border-slate-200 px-2 py-1.5"
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-emerald-500 focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                   >
                     <option value="shopee">Shopee</option>
                     <option value="lazada">Lazada</option>
@@ -176,33 +176,33 @@ export function AffiliateManager({ initialLinks, gearItems }: AffiliateManagerPr
                   </select>
                 </div>
                 <div>
-                  <label className="font-semibold text-slate-700">ราคาปัจจุบัน (THB)</label>
+                  <label className="font-bold text-slate-700">ราคาปัจจุบัน (THB)</label>
                   <input
                     type="number"
                     value={form.current_price}
                     onChange={(e) => setForm({ ...form, current_price: Number(e.target.value) })}
-                    className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-1.5"
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                   />
                 </div>
               </div>
               <div>
-                <label className="font-semibold text-slate-700">ชื่อร้านค้า (Shop Name)</label>
+                <label className="font-bold text-slate-700">ชื่อร้านค้า (Shop Name)</label>
                 <input
                   type="text"
                   value={form.shop_name}
                   onChange={(e) => setForm({ ...form, shop_name: e.target.value })}
-                  className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-1.5"
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                 />
               </div>
               <div>
-                <label className="font-semibold text-slate-700">ลิงก์ Affiliate URL *</label>
+                <label className="font-bold text-slate-700">ลิงก์ Affiliate URL *</label>
                 <input
                   required
                   type="url"
                   placeholder="https://..."
                   value={form.affiliate_url}
                   onChange={(e) => setForm({ ...form, affiliate_url: e.target.value })}
-                  className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-1.5"
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
                 />
               </div>
               <div className="flex items-center gap-2 pt-1">
@@ -213,20 +213,20 @@ export function AffiliateManager({ initialLinks, gearItems }: AffiliateManagerPr
                   onChange={(e) => setForm({ ...form, is_official_mall: e.target.checked })}
                   className="rounded text-emerald-600"
                 />
-                <label htmlFor="is_official" className="text-slate-700 font-medium">Official Mall (ของแท้ 100%)</label>
+                <label htmlFor="is_official" className="text-slate-700 font-bold">Official Mall (ของแท้ 100%)</label>
               </div>
-              <div className="flex justify-end gap-2 pt-3 border-t">
+              <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="rounded-lg border px-3 py-1.5 font-semibold text-slate-600"
+                  className="rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 font-semibold text-slate-700 hover:bg-slate-50"
                 >
                   ยกเลิก
                 </button>
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-4 py-1.5 font-bold text-white hover:bg-emerald-500"
+                  className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-4 py-1.5 font-bold text-white hover:bg-emerald-500 shadow-xs"
                 >
                   {isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   <span>บันทึก</span>

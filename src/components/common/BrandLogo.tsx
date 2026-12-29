@@ -1,3 +1,7 @@
+"use client";
+
+import React, { useState } from "react";
+import Image from "next/image";
 import { siteConfig } from "@/config/site";
 
 export interface BrandLogoProps {
@@ -12,6 +16,32 @@ const SIZE_MAP = {
   md: { icon: 38, title: "text-base sm:text-lg", sub: "text-[10px]" },
   lg: { icon: 44, title: "text-lg sm:text-xl", sub: "text-[11px]" },
 };
+
+export function BrandLogoIcon({
+  size = 38,
+  className = "",
+}: {
+  size?: number;
+  className?: string;
+}) {
+  const [hasError, setHasError] = useState(false);
+
+  if (hasError) {
+    return <BrandLogoMark size={size} className={className} />;
+  }
+
+  return (
+    <Image
+      src="/images/logo.png"
+      alt={siteConfig.name}
+      width={size}
+      height={size}
+      className={`shrink-0 rounded-xl object-contain drop-shadow-xs ${className}`}
+      onError={() => setHasError(true)}
+      priority
+    />
+  );
+}
 
 export function BrandLogoMark({
   size = 38,
@@ -159,7 +189,7 @@ export function BrandLogo({
 
   return (
     <span className={`inline-flex items-center gap-2.5 min-w-0 ${className}`}>
-      <BrandLogoMark size={cfg.icon} className="drop-shadow-xs" />
+      <BrandLogoIcon size={cfg.icon} />
       {showText && (
         <span className="flex flex-col leading-tight min-w-0">
           <span

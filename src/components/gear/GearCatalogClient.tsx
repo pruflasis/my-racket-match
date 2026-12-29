@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import type { RacketWithRelations } from "@/lib/matcher/types";
 import type { GearFilterParams, BrandOption } from "@/lib/gear/types";
@@ -24,6 +24,7 @@ export function GearCatalogClient({
   const t = useTranslations("catalog");
   const { isHydrated, savedGearSlugs } = useGearStorage();
 
+  const [, startTransition] = useTransition();
   const [filters, setFilters] = useState<GearFilterParams>({
     query: "",
     brand: "all",
@@ -34,6 +35,12 @@ export function GearCatalogClient({
     savedOnly: false,
   });
 
+  const handleFilterChange = (nextFilters: GearFilterParams) => {
+    startTransition(() => {
+      setFilters(nextFilters);
+    });
+  };
+
   const filteredRackets = useMemo(() => {
     return filterRacketsInMemory(initialRackets, {
       ...filters,
@@ -42,14 +49,16 @@ export function GearCatalogClient({
   }, [initialRackets, filters, isHydrated, savedGearSlugs]);
 
   const handleReset = () => {
-    setFilters({
-      query: "",
-      brand: "all",
-      priceTier: "all",
-      flex: "all",
-      balance: "all",
-      weightU: "all",
-      savedOnly: false,
+    startTransition(() => {
+      setFilters({
+        query: "",
+        brand: "all",
+        priceTier: "all",
+        flex: "all",
+        balance: "all",
+        weightU: "all",
+        savedOnly: false,
+      });
     });
   };
 
@@ -74,7 +83,7 @@ export function GearCatalogClient({
       <div className="mt-8">
         <GearFilterBar
           filters={filters}
-          onFilterChange={setFilters}
+          onFilterChange={handleFilterChange}
           brands={brands}
           savedCount={isHydrated ? savedGearSlugs.length : 0}
         />

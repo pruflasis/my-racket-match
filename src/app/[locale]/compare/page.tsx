@@ -4,7 +4,7 @@ import { setRequestLocale } from "next-intl/server";
 import { CompareLoader } from "./CompareLoader";
 import { CompareSkeleton } from "./CompareSkeleton";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 interface PageProps {
   params: Promise<{ locale: string }>;

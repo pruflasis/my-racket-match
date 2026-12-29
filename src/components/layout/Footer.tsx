@@ -119,6 +119,14 @@ export function Footer() {
                   {tNav("compare")}
                 </Link>
               </li>
+              <li>
+                <Link
+                  href="/guide"
+                  className="inline-flex min-h-9 items-center transition-colors hover:text-emerald-600"
+                >
+                  {tNav("guide")}
+                </Link>
+              </li>
             </ul>
           </div>
         </div>

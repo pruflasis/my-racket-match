@@ -9,6 +9,8 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { GearStorageProvider } from "@/lib/storage/gear-storage";
 import { CompareFloatingBar } from "@/components/common/CompareFloatingBar";
+import { SponsorPopup } from "@/components/common/SponsorPopup";
+import { getSponsorSettings } from "@/lib/admin/actions-sponsors";
 import "../globals.css";
 
 export const viewport: Viewport = {
@@ -98,6 +100,9 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
 
   // Load translations for client components
   const messages = await getMessages();
+  const sponsorSettings = await getSponsorSettings();
+  const popupBanner = sponsorSettings.banners.find((b) => b.slotKey === "popup");
+  const isPopupActive = (sponsorSettings.globalEnabled || siteConfig.adsConfig.enabled) && !!popupBanner?.isActive;
 
   return (
     <html
@@ -111,6 +116,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
             <main className="flex-1 overflow-x-clip">{children}</main>
             <Footer />
             <CompareFloatingBar />
+            <SponsorPopup banner={popupBanner} isActive={isPopupActive} />
           </GearStorageProvider>
         </NextIntlClientProvider>
       </body>

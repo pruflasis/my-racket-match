@@ -27,6 +27,7 @@ export interface AdsConfig {
     matchResults: AdSlotConfig;
     gearCatalog: AdSlotConfig;
     specCompare: AdSlotConfig;
+    popup?: AdSlotConfig;
   };
 }
 
@@ -100,6 +101,11 @@ export const siteConfig: SiteConfig = {
         slotId: "slot-spec-compare-03",
         minHeight: 120,
         format: "horizontal",
+      },
+      popup: {
+        slotId: "slot-popup-05",
+        minHeight: 320,
+        format: "rectangle",
       },
     },
   },
