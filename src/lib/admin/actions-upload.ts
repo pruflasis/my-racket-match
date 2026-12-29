@@ -1,10 +1,8 @@
 "use server";
 
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
-import { createClient } from "@/lib/supabase/server";
 import { requireAdminSession } from "./actions-auth";
 
-const SUPABASE_BUCKET_NAME = "gear-images";
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
 const ALLOWED_MIME_TYPES = [
   "image/jpeg",
@@ -21,7 +19,7 @@ export interface UploadResult {
 }
 
 /**
- * Upload an image file to Cloudflare R2 (or fallback to Supabase Storage)
+ * Upload an image file directly to Cloudflare R2
  */
 export async function uploadGearImage(formData: FormData): Promise<UploadResult> {
   try {
@@ -80,57 +78,36 @@ export async function uploadGearImage(formData: FormData): Promise<UploadResult>
         r2PublicUrl
     );
 
-    if (hasR2Config) {
-      const s3Client = new S3Client({
-        region: "auto",
-        endpoint: r2Endpoint,
-        credentials: {
-          accessKeyId: r2AccessKeyId!,
-          secretAccessKey: r2SecretAccessKey!,
-        },
-      });
-
-      await s3Client.send(
-        new PutObjectCommand({
-          Bucket: r2BucketName!,
-          Key: key,
-          Body: buffer,
-          ContentType: file.type,
-        })
-      );
-
-      const publicBaseUrl = r2PublicUrl!.replace(/\/+$/, "");
-      return {
-        success: true,
-        url: `${publicBaseUrl}/${key}`,
-      };
-    }
-
-    // Fallback: Supabase Storage
-    const supabase = await createClient();
-    const fallbackPath = `uploads/${fileName}`;
-
-    const { error: uploadError } = await supabase.storage
-      .from(SUPABASE_BUCKET_NAME)
-      .upload(fallbackPath, buffer, {
-        contentType: file.type,
-        upsert: true,
-      });
-
-    if (uploadError) {
+    if (!hasR2Config) {
       return {
         success: false,
-        error: `Storage upload error: ${uploadError.message}`,
+        error:
+          "Cloudflare R2 storage credentials are missing or incomplete in environment configuration.",
       };
     }
 
-    const { data: publicUrlData } = supabase.storage
-      .from(SUPABASE_BUCKET_NAME)
-      .getPublicUrl(fallbackPath);
+    const s3Client = new S3Client({
+      region: "auto",
+      endpoint: r2Endpoint,
+      credentials: {
+        accessKeyId: r2AccessKeyId!,
+        secretAccessKey: r2SecretAccessKey!,
+      },
+    });
 
+    await s3Client.send(
+      new PutObjectCommand({
+        Bucket: r2BucketName!,
+        Key: key,
+        Body: buffer,
+        ContentType: file.type,
+      })
+    );
+
+    const publicBaseUrl = r2PublicUrl!.replace(/\/+$/, "");
     return {
       success: true,
-      url: publicUrlData.publicUrl,
+      url: `${publicBaseUrl}/${key}`,
     };
   } catch (error) {
     return {
@@ -139,4 +116,5 @@ export async function uploadGearImage(formData: FormData): Promise<UploadResult>
     };
   }
 }
+
 

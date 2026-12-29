@@ -3,113 +3,113 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdminSession } from "./actions-auth";
-import type { SponsorBanner, SponsorSettings } from "./types";
+import type { SponsorBanner, SponsorSettings, AdSlotKey } from "./types";
 
-const DEFAULT_BANNERS: SponsorBanner[] = [
-  {
-    id: "sp-match-results",
-    slotKey: "matchResults",
-    sponsorName: "Yonex Official Store Thailand",
-    imageUrl: "https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=1200&q=80",
-    targetUrl: "https://shopee.co.th/yonex_thailand",
-    isActive: true,
-    clicksCount: 0,
-  },
-  {
-    id: "sp-gear-catalog",
-    slotKey: "gearCatalog",
-    sponsorName: "Victor Sport Pro Shop",
-    imageUrl: "https://images.unsplash.com/photo-1613918108466-292b78a8ef95?auto=format&fit=crop&w=1200&q=80",
-    targetUrl: "https://shopee.co.th/victor_thailand",
-    isActive: true,
-    clicksCount: 0,
-  },
-  {
-    id: "sp-spec-compare",
-    slotKey: "specCompare",
-    sponsorName: "Li-Ning Badminton Thailand",
-    imageUrl: "https://images.unsplash.com/photo-1521537634581-0dced2fee2ef?auto=format&fit=crop&w=1200&q=80",
-    targetUrl: "https://shopee.co.th/lining_thailand",
-    isActive: true,
-    clicksCount: 0,
-  },
-  {
-    id: "sp-home-bottom",
-    slotKey: "homeBottom",
-    sponsorName: "Supersports Official Mega Sale",
-    imageUrl: "https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=1200&q=80",
-    targetUrl: "https://www.supersports.co.th",
-    isActive: true,
-    clicksCount: 0,
-  },
-  {
-    id: "sp-popup",
-    slotKey: "popup",
-    sponsorName: "Special Badminton Pro-Shop Exclusive",
-    imageUrl: "https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=1200&q=80",
-    targetUrl: "https://shopee.co.th",
-    isActive: false,
-    clicksCount: 0,
-  },
+const DEFAULT_SLOTS: AdSlotKey[] = [
+  "matchResults",
+  "gearCatalog",
+  "specCompare",
+  "homeBottom",
+  "popup",
 ];
 
-const globalSponsorSettings: SponsorSettings = {
-  globalEnabled: true,
-  mode: "custom",
-  banners: DEFAULT_BANNERS,
-};
-
 export async function getSponsorSettings(): Promise<SponsorSettings> {
+  const defaultSettings: SponsorSettings = {
+    globalEnabled: false,
+    mode: "custom",
+    banners: DEFAULT_SLOTS.map((slotKey) => ({
+      id: `sp-${slotKey}`,
+      slotKey,
+      sponsorName: "Pro-Shop Partner",
+      imageUrl: "",
+      targetUrl: "https://my-racket-match.vercel.app",
+      isActive: false,
+      clicksCount: 0,
+    })),
+  };
+
   try {
     const supabase = await createClient();
-    const { data: logs } = await supabase
-      .from("click_logs")
-      .select("player_style_tag")
-      .eq("platform", "sponsor");
+
+    const [settingsRes, bannersRes, logsRes] = await Promise.all([
+      supabase.from("sponsor_settings").select("*").limit(1).maybeSingle(),
+      supabase.from("sponsor_banners").select("*"),
+      supabase.from("click_logs").select("player_style_tag").eq("platform", "sponsor"),
+    ]);
 
     const slotCounts: Record<string, number> = {};
-    if (logs && logs.length > 0) {
-      for (const log of logs) {
+    if (logsRes.data) {
+      for (const log of logsRes.data) {
         const tag = log.player_style_tag || "";
         if (tag.startsWith("slot:")) {
-          const slot = tag.replace("slot:", "").trim();
+          const slot = tag.replace("slot:", "").trim().split(":")[0];
           slotCounts[slot] = (slotCounts[slot] || 0) + 1;
         }
       }
     }
 
-    // Map real clicks to banners
-    for (const banner of globalSponsorSettings.banners) {
-      banner.clicksCount = slotCounts[banner.slotKey] || 0;
-    }
-  } catch {
-    // Graceful fallback to in-memory counts
-  }
+    const dbBannersMap = new Map((bannersRes.data || []).map((b) => [b.slot_key, b]));
 
-  return globalSponsorSettings;
+    const banners: SponsorBanner[] = DEFAULT_SLOTS.map((slotKey) => {
+      const row = dbBannersMap.get(slotKey);
+      if (row) {
+        return {
+          id: `sp-${row.slot_key}`,
+          slotKey: row.slot_key as AdSlotKey,
+          sponsorName: row.sponsor_name,
+          imageUrl: row.image_url,
+          targetUrl: row.target_url,
+          isActive: row.is_active,
+          clicksCount: slotCounts[row.slot_key] || 0,
+        };
+      }
+      return {
+        id: `sp-${slotKey}`,
+        slotKey,
+        sponsorName: "Pro-Shop Partner",
+        imageUrl: "",
+        targetUrl: "https://my-racket-match.vercel.app",
+        isActive: false,
+        clicksCount: slotCounts[slotKey] || 0,
+      };
+    });
+
+    return {
+      globalEnabled: settingsRes.data?.global_enabled ?? false,
+      mode: (settingsRes.data?.mode as "mock" | "custom" | "adsense") || "custom",
+      banners,
+    };
+  } catch {
+    return defaultSettings;
+  }
 }
 
-export async function updateSponsorBannerAction(banner: SponsorBanner) {
+export async function saveSponsorBannerAction(banner: SponsorBanner) {
   try {
     await requireAdminSession();
+    const supabase = await createClient();
 
-    const index = globalSponsorSettings.banners.findIndex(
-      (b) => b.id === banner.id || b.slotKey === banner.slotKey
-    );
+    const { error } = await supabase.from("sponsor_banners").upsert({
+      slot_key: banner.slotKey,
+      sponsor_name: banner.sponsorName.trim(),
+      image_url: banner.imageUrl.trim(),
+      target_url: banner.targetUrl.trim(),
+      is_active: banner.isActive,
+      updated_at: new Date().toISOString(),
+    });
 
-    if (index >= 0) {
-      globalSponsorSettings.banners[index] = {
-        ...globalSponsorSettings.banners[index],
-        ...banner,
-      };
-    } else {
-      globalSponsorSettings.banners.push(banner);
+    if (error) {
+      return { success: false, error: error.message };
     }
 
     revalidatePath("/[locale]/admin/sponsors", "page");
     revalidatePath("/[locale]/match/results", "page");
     revalidatePath("/[locale]/gear", "page");
-    return { success: true, settings: globalSponsorSettings };
+    revalidatePath("/[locale]/compare", "page");
+    revalidatePath("/[locale]", "layout");
+
+    const updatedSettings = await getSponsorSettings();
+    return { success: true, settings: updatedSettings };
   } catch (error) {
     return {
       success: false,
@@ -118,19 +118,43 @@ export async function updateSponsorBannerAction(banner: SponsorBanner) {
   }
 }
 
-export async function toggleGlobalAdsAction(enabled: boolean, mode?: "mock" | "custom" | "adsense") {
+export const updateSponsorBannerAction = saveSponsorBannerAction;
+
+export async function toggleGlobalAdsAction(
+  enabled: boolean,
+  mode?: "mock" | "custom" | "adsense"
+) {
   try {
     await requireAdminSession();
+    const supabase = await createClient();
 
-    globalSponsorSettings.globalEnabled = enabled;
+    const payload: {
+      id: number;
+      global_enabled: boolean;
+      mode?: "mock" | "custom" | "adsense";
+      updated_at: string;
+    } = {
+      id: 1,
+      global_enabled: enabled,
+      updated_at: new Date().toISOString(),
+    };
     if (mode) {
-      globalSponsorSettings.mode = mode;
+      payload.mode = mode;
+    }
+
+    const { error } = await supabase.from("sponsor_settings").upsert(payload);
+    if (error) {
+      return { success: false, error: error.message };
     }
 
     revalidatePath("/[locale]/admin/sponsors", "page");
     revalidatePath("/[locale]/match/results", "page");
     revalidatePath("/[locale]/gear", "page");
-    return { success: true, settings: globalSponsorSettings };
+    revalidatePath("/[locale]/compare", "page");
+    revalidatePath("/[locale]", "layout");
+
+    const updatedSettings = await getSponsorSettings();
+    return { success: true, settings: updatedSettings };
   } catch (error) {
     return {
       success: false,
@@ -139,24 +163,16 @@ export async function toggleGlobalAdsAction(enabled: boolean, mode?: "mock" | "c
   }
 }
 
-export async function logSponsorClickAction(slotKey: string, bannerId: string) {
+export async function logSponsorClickAction(slotKey: string, bannerId?: string) {
   try {
     const supabase = await createClient();
-
-    // Increment in-memory counter
-    const banner = globalSponsorSettings.banners.find((b) => b.id === bannerId || b.slotKey === slotKey);
-    if (banner) {
-      banner.clicksCount = (banner.clicksCount || 0) + 1;
-    }
-
-    // Persist to click_logs
+    const tag = bannerId ? `slot:${slotKey}:${bannerId}` : `slot:${slotKey}`;
     await supabase.from("click_logs").insert({
       platform: "sponsor",
       locale: "th",
-      player_style_tag: `slot:${slotKey}`,
+      player_style_tag: tag,
       clicked_at: new Date().toISOString(),
     });
-
     return { success: true };
   } catch {
     return { success: false };

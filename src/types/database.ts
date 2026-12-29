@@ -17,81 +17,21 @@ export interface Database {
   public: {
     Tables: {
       user_roles: {
-        Row: {
-          user_id: string;
-          email: string;
-          role: UserRoleType;
-          created_at: string;
-        };
-        Insert: {
-          user_id: string;
-          email: string;
-          role: UserRoleType;
-          created_at?: string;
-        };
-        Update: {
-          user_id?: string;
-          email?: string;
-          role?: UserRoleType;
-          created_at?: string;
-        };
+        Row: { user_id: string; email: string; role: UserRoleType; created_at: string };
+        Insert: { user_id: string; email: string; role: UserRoleType; created_at?: string };
+        Update: { user_id?: string; email?: string; role?: UserRoleType; created_at?: string };
         Relationships: [];
       };
       brands: {
-        Row: {
-          id: string;
-          slug: string;
-          name: string;
-          country_origin: string | null;
-          logo_url: string | null;
-          is_active: boolean;
-          created_at: string;
-        };
-        Insert: {
-          id?: string;
-          slug: string;
-          name: string;
-          country_origin?: string | null;
-          logo_url?: string | null;
-          is_active?: boolean;
-          created_at?: string;
-        };
-        Update: {
-          id?: string;
-          slug?: string;
-          name?: string;
-          country_origin?: string | null;
-          logo_url?: string | null;
-          is_active?: boolean;
-          created_at?: string;
-        };
+        Row: { id: string; slug: string; name: string; country_origin: string | null; logo_url: string | null; is_active: boolean; created_at: string };
+        Insert: { id?: string; slug: string; name: string; country_origin?: string | null; logo_url?: string | null; is_active?: boolean; created_at?: string };
+        Update: { id?: string; slug?: string; name?: string; country_origin?: string | null; logo_url?: string | null; is_active?: boolean; created_at?: string };
         Relationships: [];
       };
       categories: {
-        Row: {
-          id: string;
-          slug: string;
-          name_th: string;
-          name_en: string;
-          sort_order: number;
-          is_active: boolean;
-        };
-        Insert: {
-          id?: string;
-          slug: string;
-          name_th: string;
-          name_en: string;
-          sort_order?: number;
-          is_active?: boolean;
-        };
-        Update: {
-          id?: string;
-          slug?: string;
-          name_th?: string;
-          name_en?: string;
-          sort_order?: number;
-          is_active?: boolean;
-        };
+        Row: { id: string; slug: string; name_th: string; name_en: string; sort_order: number; is_active: boolean };
+        Insert: { id?: string; slug: string; name_th: string; name_en: string; sort_order?: number; is_active?: boolean };
+        Update: { id?: string; slug?: string; name_th?: string; name_en?: string; sort_order?: number; is_active?: boolean };
         Relationships: [];
       };
       gear_items: {
@@ -157,52 +97,10 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
-        Update: {
-          id?: string;
-          category_slug?: string;
-          brand_id?: string;
-          slug?: string;
-          model_name?: string;
-          price_thb?: number;
-          price_usd?: number | null;
-          price_tier?: PriceTier | null;
-          shaft_flex?: ShaftFlex | null;
-          balance_type?: BalanceType | null;
-          weight_u?: string | null;
-          max_tension_lbs?: number | null;
-          power_score?: number | null;
-          control_score?: number | null;
-          speed_score?: number | null;
-          forgiveness_score?: number | null;
-          extra_specs?: Json;
-          summary_th?: string | null;
-          summary_en?: string | null;
-          pros_th?: string | null;
-          pros_en?: string | null;
-          suitable_for_th?: string | null;
-          suitable_for_en?: string | null;
-          image_url?: string | null;
-          review_video_embed_url?: string | null;
-          is_featured?: boolean;
-          is_active?: boolean;
-          created_at?: string;
-          updated_at?: string;
-        };
+        Update: Partial<Database["public"]["Tables"]["gear_items"]["Insert"]>;
         Relationships: [
-          {
-            foreignKeyName: "gear_items_brand_id_fkey";
-            columns: ["brand_id"];
-            isOneToOne: false;
-            referencedRelation: "brands";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "gear_items_category_slug_fkey";
-            columns: ["category_slug"];
-            isOneToOne: false;
-            referencedRelation: "categories";
-            referencedColumns: ["slug"];
-          }
+          { foreignKeyName: "gear_items_brand_id_fkey"; columns: ["brand_id"]; isOneToOne: false; referencedRelation: "brands"; referencedColumns: ["id"] },
+          { foreignKeyName: "gear_items_category_slug_fkey"; columns: ["category_slug"]; isOneToOne: false; referencedRelation: "categories"; referencedColumns: ["slug"] }
         ];
       };
 
@@ -220,41 +118,9 @@ export interface Database {
           is_active: boolean;
           updated_at: string;
         };
-        Insert: {
-          id?: string;
-          gear_id: string;
-          platform: AffiliatePlatform;
-          region?: RegionType;
-          shop_name?: string | null;
-          current_price?: number | null;
-          currency?: string;
-          affiliate_url: string;
-          is_official_mall?: boolean;
-          is_active?: boolean;
-          updated_at?: string;
-        };
-        Update: {
-          id?: string;
-          gear_id?: string;
-          platform?: AffiliatePlatform;
-          region?: RegionType;
-          shop_name?: string | null;
-          current_price?: number | null;
-          currency?: string;
-          affiliate_url?: string;
-          is_official_mall?: boolean;
-          is_active?: boolean;
-          updated_at?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "affiliate_links_gear_id_fkey";
-            columns: ["gear_id"];
-            isOneToOne: false;
-            referencedRelation: "gear_items";
-            referencedColumns: ["id"];
-          }
-        ];
+        Insert: { id?: string; gear_id: string; platform: AffiliatePlatform; region?: RegionType; shop_name?: string | null; current_price?: number | null; currency?: string; affiliate_url: string; is_official_mall?: boolean; is_active?: boolean; updated_at?: string };
+        Update: { id?: string; gear_id?: string; platform?: AffiliatePlatform; region?: RegionType; shop_name?: string | null; current_price?: number | null; currency?: string; affiliate_url?: string; is_official_mall?: boolean; is_active?: boolean; updated_at?: string };
+        Relationships: [{ foreignKeyName: "affiliate_links_gear_id_fkey"; columns: ["gear_id"]; isOneToOne: false; referencedRelation: "gear_items"; referencedColumns: ["id"] }];
       };
       click_logs: {
         Row: {
@@ -285,21 +151,57 @@ export interface Database {
           clicked_at?: string;
         };
         Relationships: [
-          {
-            foreignKeyName: "click_logs_affiliate_link_id_fkey";
-            columns: ["affiliate_link_id"];
-            isOneToOne: false;
-            referencedRelation: "affiliate_links";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "click_logs_gear_id_fkey";
-            columns: ["gear_id"];
-            isOneToOne: false;
-            referencedRelation: "gear_items";
-            referencedColumns: ["id"];
-          }
+          { foreignKeyName: "click_logs_affiliate_link_id_fkey"; columns: ["affiliate_link_id"]; isOneToOne: false; referencedRelation: "affiliate_links"; referencedColumns: ["id"] },
+          { foreignKeyName: "click_logs_gear_id_fkey"; columns: ["gear_id"]; isOneToOne: false; referencedRelation: "gear_items"; referencedColumns: ["id"] }
         ];
+      };
+      sponsor_settings: {
+        Row: {
+          id: number;
+          global_enabled: boolean;
+          mode: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: number;
+          global_enabled?: boolean;
+          mode?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: number;
+          global_enabled?: boolean;
+          mode?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      sponsor_banners: {
+        Row: {
+          slot_key: string;
+          sponsor_name: string;
+          image_url: string;
+          target_url: string;
+          is_active: boolean;
+          updated_at: string;
+        };
+        Insert: {
+          slot_key: string;
+          sponsor_name: string;
+          image_url: string;
+          target_url: string;
+          is_active?: boolean;
+          updated_at?: string;
+        };
+        Update: {
+          slot_key?: string;
+          sponsor_name?: string;
+          image_url?: string;
+          target_url?: string;
+          is_active?: boolean;
+          updated_at?: string;
+        };
+        Relationships: [];
       };
     };
     Views: Record<string, never>;
@@ -322,4 +224,6 @@ export type Category = Database["public"]["Tables"]["categories"]["Row"];
 export type GearItem = Database["public"]["Tables"]["gear_items"]["Row"];
 export type AffiliateLink = Database["public"]["Tables"]["affiliate_links"]["Row"];
 export type ClickLog = Database["public"]["Tables"]["click_logs"]["Row"];
+export type SponsorSettingRow = Database["public"]["Tables"]["sponsor_settings"]["Row"];
+export type SponsorBannerRow = Database["public"]["Tables"]["sponsor_banners"]["Row"];
 

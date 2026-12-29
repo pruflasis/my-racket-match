@@ -66,6 +66,7 @@ export async function upsertAffiliateLinkAction(formData: AffiliateFormData) {
 
     revalidatePath("/[locale]/admin/affiliate", "page");
     revalidatePath("/[locale]/gear", "page");
+    revalidatePath("/[locale]/gear/[slug]", "page");
     return { success: true };
   } catch (error) {
     return {
@@ -89,6 +90,7 @@ export async function toggleAffiliateStockAction(id: string, isActive: boolean) 
 
     revalidatePath("/[locale]/admin/affiliate", "page");
     revalidatePath("/[locale]/gear", "page");
+    revalidatePath("/[locale]/gear/[slug]", "page");
     return { success: true };
   } catch (error) {
     return {
@@ -107,6 +109,8 @@ export async function deleteAffiliateLinkAction(id: string) {
     if (error) return { success: false, error: error.message };
 
     revalidatePath("/[locale]/admin/affiliate", "page");
+    revalidatePath("/[locale]/gear", "page");
+    revalidatePath("/[locale]/gear/[slug]", "page");
     return { success: true };
   } catch (error) {
     return {

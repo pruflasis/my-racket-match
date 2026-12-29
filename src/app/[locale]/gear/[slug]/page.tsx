@@ -24,8 +24,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const isTh = locale === "th";
   const title = isTh
-    ? `${racket.model_name} สเปกละเอียด รีวิว และราคาโปรโมชั่น | MyRacketMatch`
-    : `${racket.model_name} Specs, Review & Live Deals | MyRacketMatch`;
+    ? `${racket.model_name} สเปกละเอียด รีวิว และราคาโปรโมชั่น | ${siteConfig.name}`
+    : `${racket.model_name} Specs, Review & Live Deals | ${siteConfig.name}`;
   const desc =
     (isTh ? racket.summary_th : racket.summary_en) ||
     `${racket.model_name} specs: balance ${racket.balance_type}, flex ${racket.shaft_flex}`;

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { Noto_Sans_Thai, Plus_Jakarta_Sans } from "next/font/google";
@@ -9,8 +10,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { GearStorageProvider } from "@/lib/storage/gear-storage";
 import { CompareFloatingBar } from "@/components/common/CompareFloatingBar";
-import { SponsorPopup } from "@/components/common/SponsorPopup";
-import { getSponsorSettings } from "@/lib/admin/actions-sponsors";
+import { SponsorPopupLoader } from "@/components/common/SponsorPopupLoader";
 import "../globals.css";
 
 export const viewport: Viewport = {
@@ -74,6 +74,14 @@ export async function generateMetadata({
       siteName: siteConfig.name,
       locale: isThai ? "th_TH" : "en_US",
       type: "website",
+      images: [
+        {
+          url: "/images/logo.png",
+          width: 1200,
+          height: 630,
+          alt: siteConfig.name,
+        },
+      ],
     },
     appleWebApp: {
       capable: true,
@@ -81,8 +89,8 @@ export async function generateMetadata({
       statusBarStyle: "default",
     },
     icons: {
-      icon: "/icon.svg",
-      apple: "/icon.svg",
+      icon: "/icon.png",
+      apple: "/icon.png",
     },
   };
 }
@@ -100,9 +108,6 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
 
   // Load translations for client components
   const messages = await getMessages();
-  const sponsorSettings = await getSponsorSettings();
-  const popupBanner = sponsorSettings.banners.find((b) => b.slotKey === "popup");
-  const isPopupActive = (sponsorSettings.globalEnabled || siteConfig.adsConfig.enabled) && !!popupBanner?.isActive;
 
   return (
     <html
@@ -116,7 +121,9 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
             <main className="flex-1 overflow-x-clip">{children}</main>
             <Footer />
             <CompareFloatingBar />
-            <SponsorPopup banner={popupBanner} isActive={isPopupActive} />
+            <Suspense fallback={null}>
+              <SponsorPopupLoader />
+            </Suspense>
           </GearStorageProvider>
         </NextIntlClientProvider>
       </body>

@@ -34,11 +34,11 @@ export async function AdSlot({
   return (
     <aside
       aria-label="Advertisement / Sponsor Banner"
-      className={`relative mx-auto my-6 w-full max-w-5xl overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-50/80 p-3 sm:p-4 transition-colors dark:border-slate-800 dark:bg-slate-900/60 ${className}`}
+      className={`relative mx-auto my-6 w-full max-w-5xl overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-50/80 p-3 sm:p-4 transition-colors ${className}`}
       style={{ minHeight: `${slot.minHeight}px` }}
     >
       {/* Top Header Badge - CLS-safe and fully transparent */}
-      <div className="mb-2 flex items-center justify-between text-[11px] font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+      <div className="mb-2 flex items-center justify-between text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
         <div className="flex items-center gap-1.5">
           <Megaphone className="h-3 w-3 text-emerald-600" />
           <span>{label}</span>
@@ -61,18 +61,18 @@ export async function AdSlot({
       {/* Mode 2: Mock Banner (Pro-Shop Demo Placeholder) */}
       {mode === "mock" || (mode === "custom" && !activeBanner) ? (
         <div
-          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white/70 p-4 text-center dark:border-slate-700 dark:bg-slate-800/50"
+          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white/70 p-4 text-center"
           style={{ minHeight: `${Math.max(slot.minHeight - 36, 60)}px` }}
         >
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
             <span>🏸 Featured Partner Placement</span>
           </div>
-          <p className="mt-1.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
+          <p className="mt-1.5 text-xs sm:text-sm font-semibold text-slate-700">
             พื้นที่ประชาสัมพันธ์สำหรับแบรนด์และร้านค้าแบดมินตันทางการ
           </p>
           <a
             href="mailto:contact@myracketmatch.com"
-            className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 hover:underline dark:text-emerald-400"
+            className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 hover:underline"
           >
             <span>ร่วมเป็นพาร์ตเนอร์กับเรา</span>
             <ExternalLink className="h-2.5 w-2.5" />
