@@ -51,7 +51,13 @@ export interface AffiliateFormData {
   is_active: boolean;
 }
 
-export type AdSlotKey = "matchResults" | "gearCatalog" | "specCompare" | "homeBottom" | "popup";
+export type AdSlotKey =
+  | "popup"
+  | "matchResults"
+  | "gearCatalog"
+  | "specCompare"
+  | "gearDetail"
+  | "homeBottom";
 
 export interface SponsorBanner {
   id: string;
@@ -60,12 +66,14 @@ export interface SponsorBanner {
   imageUrl: string;
   targetUrl: string;
   isActive: boolean;
+  expiresAt?: string | null;
   clicksCount?: number;
 }
 
 export interface SponsorSettings {
   globalEnabled: boolean;
   mode: "mock" | "custom" | "adsense";
+  adsenseClientId?: string;
   banners: SponsorBanner[];
 }
 

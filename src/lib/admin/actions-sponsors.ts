@@ -4,26 +4,31 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdminSession } from "./actions-auth";
 import type { SponsorBanner, SponsorSettings, AdSlotKey } from "./types";
+import { SPONSOR_SLOT_KEYS } from "./sponsor-helpers";
 
-const DEFAULT_SLOTS: AdSlotKey[] = [
-  "matchResults",
-  "gearCatalog",
-  "specCompare",
-  "homeBottom",
-  "popup",
-];
+function revalidateAllAdPages() {
+  revalidatePath("/[locale]/admin/sponsors", "page");
+  revalidatePath("/[locale]/match/results", "page");
+  revalidatePath("/[locale]/gear", "page");
+  revalidatePath("/[locale]/compare", "page");
+  revalidatePath("/[locale]/gear/[slug]", "page");
+  revalidatePath("/[locale]", "page");
+  revalidatePath("/[locale]", "layout");
+}
 
 export async function getSponsorSettings(): Promise<SponsorSettings> {
   const defaultSettings: SponsorSettings = {
     globalEnabled: false,
     mode: "custom",
-    banners: DEFAULT_SLOTS.map((slotKey) => ({
+    adsenseClientId: "",
+    banners: SPONSOR_SLOT_KEYS.map((slotKey) => ({
       id: `sp-${slotKey}`,
       slotKey,
       sponsorName: "Pro-Shop Partner",
       imageUrl: "",
       targetUrl: "https://my-racket-match.vercel.app",
-      isActive: false,
+      isActive: true,
+      expiresAt: null,
       clicksCount: 0,
     })),
   };
@@ -50,16 +55,17 @@ export async function getSponsorSettings(): Promise<SponsorSettings> {
 
     const dbBannersMap = new Map((bannersRes.data || []).map((b) => [b.slot_key, b]));
 
-    const banners: SponsorBanner[] = DEFAULT_SLOTS.map((slotKey) => {
+    const banners: SponsorBanner[] = SPONSOR_SLOT_KEYS.map((slotKey) => {
       const row = dbBannersMap.get(slotKey);
       if (row) {
         return {
           id: `sp-${row.slot_key}`,
           slotKey: row.slot_key as AdSlotKey,
-          sponsorName: row.sponsor_name,
-          imageUrl: row.image_url,
-          targetUrl: row.target_url,
-          isActive: row.is_active,
+          sponsorName: row.sponsor_name || "Pro-Shop Partner",
+          imageUrl: row.image_url || "",
+          targetUrl: row.target_url || "https://my-racket-match.vercel.app",
+          isActive: row.is_active ?? true,
+          expiresAt: row.expires_at || null,
           clicksCount: slotCounts[row.slot_key] || 0,
         };
       }
@@ -69,7 +75,8 @@ export async function getSponsorSettings(): Promise<SponsorSettings> {
         sponsorName: "Pro-Shop Partner",
         imageUrl: "",
         targetUrl: "https://my-racket-match.vercel.app",
-        isActive: false,
+        isActive: true,
+        expiresAt: null,
         clicksCount: slotCounts[slotKey] || 0,
       };
     });
@@ -77,6 +84,7 @@ export async function getSponsorSettings(): Promise<SponsorSettings> {
     return {
       globalEnabled: settingsRes.data?.global_enabled ?? false,
       mode: (settingsRes.data?.mode as "mock" | "custom" | "adsense") || "custom",
+      adsenseClientId: settingsRes.data?.adsense_client_id || "",
       banners,
     };
   } catch {
@@ -95,6 +103,7 @@ export async function saveSponsorBannerAction(banner: SponsorBanner) {
       image_url: banner.imageUrl.trim(),
       target_url: banner.targetUrl.trim(),
       is_active: banner.isActive,
+      expires_at: banner.expiresAt || null,
       updated_at: new Date().toISOString(),
     });
 
@@ -102,11 +111,7 @@ export async function saveSponsorBannerAction(banner: SponsorBanner) {
       return { success: false, error: error.message };
     }
 
-    revalidatePath("/[locale]/admin/sponsors", "page");
-    revalidatePath("/[locale]/match/results", "page");
-    revalidatePath("/[locale]/gear", "page");
-    revalidatePath("/[locale]/compare", "page");
-    revalidatePath("/[locale]", "layout");
+    revalidateAllAdPages();
 
     const updatedSettings = await getSponsorSettings();
     return { success: true, settings: updatedSettings };
@@ -122,7 +127,8 @@ export const updateSponsorBannerAction = saveSponsorBannerAction;
 
 export async function toggleGlobalAdsAction(
   enabled: boolean,
-  mode?: "mock" | "custom" | "adsense"
+  mode?: "mock" | "custom" | "adsense",
+  adsenseClientId?: string
 ) {
   try {
     await requireAdminSession();
@@ -132,6 +138,7 @@ export async function toggleGlobalAdsAction(
       id: number;
       global_enabled: boolean;
       mode?: "mock" | "custom" | "adsense";
+      adsense_client_id?: string | null;
       updated_at: string;
     } = {
       id: 1,
@@ -141,17 +148,16 @@ export async function toggleGlobalAdsAction(
     if (mode) {
       payload.mode = mode;
     }
+    if (typeof adsenseClientId === "string") {
+      payload.adsense_client_id = adsenseClientId.trim() || null;
+    }
 
     const { error } = await supabase.from("sponsor_settings").upsert(payload);
     if (error) {
       return { success: false, error: error.message };
     }
 
-    revalidatePath("/[locale]/admin/sponsors", "page");
-    revalidatePath("/[locale]/match/results", "page");
-    revalidatePath("/[locale]/gear", "page");
-    revalidatePath("/[locale]/compare", "page");
-    revalidatePath("/[locale]", "layout");
+    revalidateAllAdPages();
 
     const updatedSettings = await getSponsorSettings();
     return { success: true, settings: updatedSettings };
@@ -178,3 +184,4 @@ export async function logSponsorClickAction(slotKey: string, bannerId?: string) 
     return { success: false };
   }
 }
+

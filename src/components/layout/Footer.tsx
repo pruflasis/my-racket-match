@@ -81,6 +81,14 @@ export function Footer() {
               ))}
               <li>
                 <Link
+                  href="/privacy"
+                  className="inline-flex min-h-9 items-center transition-colors hover:text-emerald-600"
+                >
+                  {tNav.has("privacy") ? tNav("privacy") : "Privacy Policy"}
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/admin"
                   className="inline-flex min-h-9 items-center text-xs text-slate-400 transition-colors hover:text-slate-600"
                 >

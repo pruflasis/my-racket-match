@@ -1,10 +1,15 @@
 import React from "react";
 import { siteConfig } from "@/config/site";
 import { getSponsorSettings } from "@/lib/admin/actions-sponsors";
+import {
+  isActiveSponsorBanner,
+  isValidAdsenseClientId,
+} from "@/lib/admin/sponsor-helpers";
+import type { AdSlotKey } from "@/lib/admin/types";
 import { CustomBannerTracker } from "./CustomBannerTracker";
-import { Megaphone, ExternalLink } from "lucide-react";
-
-export type AdSlotKey = keyof typeof siteConfig.adsConfig.slots;
+import { AdMockupCard } from "./AdMockupCard";
+import { AdSenseUnit } from "./AdSenseUnit";
+import { Megaphone } from "lucide-react";
 
 interface AdSlotProps {
   slotKey: AdSlotKey;
@@ -22,14 +27,23 @@ export async function AdSlot({
 
   const sponsorSettings = await getSponsorSettings();
 
-  // If monetization is turned off both globally in settings and in siteConfig, return null
+  // If monetization is turned off globally, hide all slots
   const isEnabled = sponsorSettings.globalEnabled || siteConfig.adsConfig.enabled;
   if (!isEnabled) return null;
 
+  // Find banner for this slot
+  const banner = sponsorSettings.banners.find((b) => b.slotKey === slotKey);
+
+  // If admin explicitly turned off this specific slot, hide it completely
+  if (banner && !banner.isActive) {
+    return null;
+  }
+
   const mode = sponsorSettings.mode || siteConfig.adsConfig.provider || "custom";
-  const activeBanner = sponsorSettings.banners.find(
-    (b) => b.slotKey === slotKey && b.isActive
-  );
+  const isLive = isActiveSponsorBanner(banner);
+  const adsenseId =
+    sponsorSettings.adsenseClientId || siteConfig.adsConfig.googleAdsenseClientId;
+  const hasValidAdsense = isValidAdsenseClientId(adsenseId);
 
   return (
     <aside
@@ -46,56 +60,43 @@ export async function AdSlot({
         <span className="text-[10px] font-medium opacity-80">{siteConfig.name} Partner</span>
       </div>
 
-      {/* Mode 1: Custom Banner (Live Image & Tracked Link) */}
-      {mode === "custom" && activeBanner ? (
+      {/* Case 1: Custom Banner with active contract & image */}
+      {mode === "custom" && isLive && banner ? (
         <CustomBannerTracker
           slotKey={slotKey}
-          bannerId={activeBanner.id}
-          targetUrl={activeBanner.targetUrl}
-          sponsorName={activeBanner.sponsorName}
-          imageUrl={activeBanner.imageUrl}
+          bannerId={banner.id}
+          targetUrl={banner.targetUrl}
+          sponsorName={banner.sponsorName}
+          imageUrl={banner.imageUrl}
           minHeight={slot.minHeight}
         />
       ) : null}
 
-      {/* Mode 2: Mock Banner (Pro-Shop Demo Placeholder) */}
-      {mode === "mock" || (mode === "custom" && !activeBanner) ? (
-        <div
-          className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white/70 p-4 text-center"
-          style={{ minHeight: `${Math.max(slot.minHeight - 36, 60)}px` }}
-        >
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
-            <span>🏸 Featured Partner Placement</span>
-          </div>
-          <p className="mt-1.5 text-xs sm:text-sm font-semibold text-slate-700">
-            พื้นที่ประชาสัมพันธ์สำหรับแบรนด์และร้านค้าแบดมินตันทางการ
-          </p>
-          <a
-            href="mailto:contact@myracketmatch.com"
-            className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 hover:underline"
-          >
-            <span>ร่วมเป็นพาร์ตเนอร์กับเรา</span>
-            <ExternalLink className="h-2.5 w-2.5" />
-          </a>
-        </div>
+      {/* Case 2: Custom Banner but empty image OR expired -> Auto-Fallback to Mockup */}
+      {mode === "custom" && (!isLive || !banner) ? (
+        <AdMockupCard slotKey={slotKey} minHeight={slot.minHeight} />
       ) : null}
 
-      {/* Mode 3: Google AdSense Script */}
-      {mode === "adsense" ? (
-        <div
-          className="flex items-center justify-center text-xs text-slate-400"
-          style={{ minHeight: `${Math.max(slot.minHeight - 36, 60)}px` }}
-        >
-          <ins
-            className="adsbygoogle block w-full text-center"
-            style={{ display: "block" }}
-            data-ad-client={siteConfig.adsConfig.googleAdsenseClientId}
-            data-ad-slot={slot.slotId}
-            data-ad-format={slot.format || "auto"}
-            data-full-width-responsive="true"
-          />
-        </div>
+      {/* Case 3: Mock Mode */}
+      {mode === "mock" ? (
+        <AdMockupCard slotKey={slotKey} minHeight={slot.minHeight} />
+      ) : null}
+
+      {/* Case 4: Google AdSense with verified ca-pub- ID */}
+      {mode === "adsense" && hasValidAdsense ? (
+        <AdSenseUnit
+          clientId={adsenseId!}
+          slotId={slot.slotId}
+          format={slot.format}
+          minHeight={slot.minHeight}
+        />
+      ) : null}
+
+      {/* Case 5: Google AdSense chosen but no valid ca-pub- yet -> Auto-Fallback to Mockup */}
+      {mode === "adsense" && !hasValidAdsense ? (
+        <AdMockupCard slotKey={slotKey} minHeight={slot.minHeight} />
       ) : null}
     </aside>
   );
 }
+

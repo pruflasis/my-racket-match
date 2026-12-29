@@ -133,7 +133,7 @@ export async function GearDetailLoader({ slug, locale }: GearDetailLoaderProps) 
           <GearStoreTable racket={racket} locale={locale} />
         </div>
 
-        <AdSlot slotKey="specCompare" className="mt-8" />
+        <AdSlot slotKey="gearDetail" className="mt-8" />
       </div>
     </article>
   );

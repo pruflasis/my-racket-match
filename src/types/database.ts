@@ -160,18 +160,21 @@ export interface Database {
           id: number;
           global_enabled: boolean;
           mode: string;
+          adsense_client_id: string | null;
           updated_at: string;
         };
         Insert: {
           id?: number;
           global_enabled?: boolean;
           mode?: string;
+          adsense_client_id?: string | null;
           updated_at?: string;
         };
         Update: {
           id?: number;
           global_enabled?: boolean;
           mode?: string;
+          adsense_client_id?: string | null;
           updated_at?: string;
         };
         Relationships: [];
@@ -183,6 +186,7 @@ export interface Database {
           image_url: string;
           target_url: string;
           is_active: boolean;
+          expires_at: string | null;
           updated_at: string;
         };
         Insert: {
@@ -191,6 +195,7 @@ export interface Database {
           image_url: string;
           target_url: string;
           is_active?: boolean;
+          expires_at?: string | null;
           updated_at?: string;
         };
         Update: {
@@ -199,6 +204,7 @@ export interface Database {
           image_url?: string;
           target_url?: string;
           is_active?: boolean;
+          expires_at?: string | null;
           updated_at?: string;
         };
         Relationships: [];

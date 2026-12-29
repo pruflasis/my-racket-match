@@ -1,5 +1,6 @@
 import { getAllRackets } from "@/lib/gear/service";
 import { ComparisonClient } from "@/components/compare/ComparisonClient";
+import { AdSlot } from "@/components/common/AdSlot";
 
 interface CompareLoaderProps {
   locale: string;
@@ -21,10 +22,16 @@ export async function CompareLoader({
   const allRackets = await getAllRackets();
 
   return (
-    <ComparisonClient
-      initialSlugs={initialSlugs}
-      allRackets={allRackets}
-      locale={locale}
-    />
+    <div className="pb-16">
+      <ComparisonClient
+        initialSlugs={initialSlugs}
+        allRackets={allRackets}
+        locale={locale}
+      />
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <AdSlot slotKey="specCompare" className="mt-8" />
+      </div>
+    </div>
   );
 }
+

@@ -6,13 +6,21 @@ import { SponsorPopup } from "./SponsorPopup";
 export async function SponsorPopupLoader() {
   const sponsorSettings = await getSponsorSettings();
   const popupBanner = sponsorSettings.banners.find((b) => b.slotKey === "popup");
-  const isPopupActive =
-    (sponsorSettings.globalEnabled || siteConfig.adsConfig.enabled) &&
-    Boolean(popupBanner?.isActive);
 
-  if (!isPopupActive || !popupBanner) {
+  const isGlobalEnabled = sponsorSettings.globalEnabled || siteConfig.adsConfig.enabled;
+  const isPopupEnabled = isGlobalEnabled && Boolean(popupBanner?.isActive);
+
+  // If popup slot is disabled or global monetization is off, do not render
+  if (!isPopupEnabled || !popupBanner) {
     return null;
   }
 
-  return <SponsorPopup banner={popupBanner} isActive={isPopupActive} />;
+  return (
+    <SponsorPopup
+      banner={popupBanner}
+      isActive={isPopupEnabled}
+      mode={sponsorSettings.mode}
+    />
+  );
 }
+
