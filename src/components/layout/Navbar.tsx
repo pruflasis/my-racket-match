@@ -38,7 +38,10 @@ export function Navbar() {
           aria-label="Main navigation"
         >
           {siteConfig.navItems.map((item) => {
-            const isActive = pathname === item.href;
+            const isActive =
+              item.href === "/"
+                ? pathname === "/"
+                : pathname === item.href || pathname.startsWith(`${item.href}/`);
             const label = t.has(item.key) ? t(item.key) : item.key;
             return (
               <Link
@@ -88,7 +91,10 @@ export function Navbar() {
         <div className="border-b border-slate-200 bg-white px-4 pt-2 pb-6 shadow-sm lg:hidden">
           <div className="space-y-1">
             {siteConfig.navItems.map((item) => {
-              const isActive = pathname === item.href;
+              const isActive =
+                item.href === "/"
+                  ? pathname === "/"
+                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
               const label = t.has(item.key) ? t(item.key) : item.key;
               return (
                 <Link

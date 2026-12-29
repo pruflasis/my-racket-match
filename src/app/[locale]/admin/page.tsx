@@ -3,6 +3,8 @@ import { setRequestLocale } from "next-intl/server";
 import { AdminDashboardLoader } from "./AdminDashboardLoader";
 import { AdminDashboardSkeleton } from "./AdminDashboardSkeleton";
 
+export const dynamic = "force-dynamic";
+
 interface AdminDashboardPageProps {
   params: Promise<{ locale: string }>;
 }

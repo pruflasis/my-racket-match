@@ -97,10 +97,10 @@ export function Footer() {
             <ul className="mt-3 space-y-1 text-sm">
               <li>
                 <Link
-                  href="/rackets"
+                  href="/gear"
                   className="inline-flex min-h-9 items-center transition-colors hover:text-emerald-600"
                 >
-                  {tNav("rackets")}
+                  {tNav("gear")}
                 </Link>
               </li>
               <li>

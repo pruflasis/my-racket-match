@@ -64,8 +64,7 @@ export const siteConfig: SiteConfig = {
   },
   navItems: [
     { key: "match", href: "/match" },
-    { key: "rackets", href: "/rackets" },
-    { key: "strings", href: "/strings" },
+    { key: "gear", href: "/gear" },
     { key: "compare", href: "/compare" },
     { key: "guide", href: "/guide" },
   ],
