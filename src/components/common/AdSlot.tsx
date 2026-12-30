@@ -1,6 +1,6 @@
 import React from "react";
 import { siteConfig } from "@/config/site";
-import { getSponsorSettings } from "@/lib/admin/actions-sponsors";
+import { getPublicSponsorSettings } from "@/lib/admin/actions-sponsors";
 import {
   isActiveSponsorBanner,
   isValidAdsenseClientId,
@@ -25,7 +25,7 @@ export async function AdSlot({
   const slot = siteConfig.adsConfig.slots[slotKey];
   if (!slot) return null;
 
-  const sponsorSettings = await getSponsorSettings();
+  const sponsorSettings = await getPublicSponsorSettings();
 
   // If monetization is turned off globally, hide all slots
   const isEnabled = sponsorSettings.globalEnabled || siteConfig.adsConfig.enabled;

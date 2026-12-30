@@ -22,6 +22,7 @@ export function Navbar() {
         {/* Brand Logo & Name */}
         <Link
           href="/"
+          prefetch={true}
           onClick={closeMobileMenu}
           className="group flex min-h-11 min-w-0 items-center transition-transform active:scale-95"
         >
@@ -47,6 +48,7 @@ export function Navbar() {
               <Link
                 key={item.key}
                 href={item.href}
+                prefetch={true}
                 className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-xl px-3 text-sm font-medium transition-colors ${
                   isActive
                     ? "bg-emerald-50 font-semibold text-emerald-700"
@@ -64,6 +66,7 @@ export function Navbar() {
           <LocaleSwitcher />
           <Link
             href="/match"
+            prefetch={true}
             className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-emerald-600 px-4.5 text-sm font-semibold text-white shadow-sm shadow-emerald-600/25 transition-all hover:bg-emerald-500 active:scale-95"
           >
             <Sparkles className="h-4 w-4" />
@@ -100,6 +103,7 @@ export function Navbar() {
                 <Link
                   key={item.key}
                   href={item.href}
+                  prefetch={true}
                   onClick={closeMobileMenu}
                   className={`flex min-h-11 items-center rounded-xl px-3.5 text-base font-medium transition-colors ${
                     isActive
@@ -113,6 +117,7 @@ export function Navbar() {
             })}
             <Link
               href="/admin"
+              prefetch={true}
               onClick={closeMobileMenu}
               className="flex min-h-11 items-center gap-2 rounded-xl px-3.5 text-base font-medium text-slate-500 hover:bg-slate-100"
             >
@@ -124,6 +129,7 @@ export function Navbar() {
           <div className="mt-4 border-t border-slate-100 pt-3">
             <Link
               href="/match"
+              prefetch={true}
               onClick={closeMobileMenu}
               className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-center text-sm font-semibold text-white shadow-sm hover:bg-emerald-500 active:scale-[0.98]"
             >

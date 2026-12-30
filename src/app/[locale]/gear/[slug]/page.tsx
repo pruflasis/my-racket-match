@@ -7,6 +7,8 @@ import { FALLBACK_RACKETS } from "@/lib/matcher/fallback-data";
 import { GearDetailLoader } from "./GearDetailLoader";
 import { GearDetailSkeleton } from "./GearDetailSkeleton";
 
+export const revalidate = 60;
+
 export function generateStaticParams() {
   return FALLBACK_RACKETS.map((racket) => ({
     slug: racket.slug,

@@ -1,5 +1,6 @@
 "use server";
 
+import { cache } from "react";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdminSession } from "./actions-auth";
@@ -16,8 +17,8 @@ function revalidateAllAdPages() {
   revalidatePath("/[locale]", "layout");
 }
 
-export async function getSponsorSettings(): Promise<SponsorSettings> {
-  const defaultSettings: SponsorSettings = {
+function createDefaultSettings(): SponsorSettings {
+  return {
     globalEnabled: false,
     mode: "custom",
     adsenseClientId: "",
@@ -32,7 +33,70 @@ export async function getSponsorSettings(): Promise<SponsorSettings> {
       clicksCount: 0,
     })),
   };
+}
 
+function mapBanners(
+  dbBanners: Array<{
+    slot_key: string;
+    sponsor_name?: string | null;
+    image_url?: string | null;
+    target_url?: string | null;
+    is_active?: boolean | null;
+    expires_at?: string | null;
+  }> = [],
+  slotCounts: Record<string, number> = {}
+): SponsorBanner[] {
+  const map = new Map(dbBanners.map((b) => [b.slot_key, b]));
+  return SPONSOR_SLOT_KEYS.map((slotKey) => {
+    const row = map.get(slotKey);
+    return {
+      id: `sp-${slotKey}`,
+      slotKey: slotKey as AdSlotKey,
+      sponsorName: row?.sponsor_name || "Pro-Shop Partner",
+      imageUrl: row?.image_url || "",
+      targetUrl: row?.target_url || "https://my-racket-match.vercel.app",
+      isActive: row ? (row.is_active ?? true) : true,
+      expiresAt: row?.expires_at || null,
+      clicksCount: slotCounts[slotKey] || 0,
+    };
+  });
+}
+
+/**
+ * Public lightweight sponsor query with React cache deduplication.
+ * Only fetches active banners and settings; skips heavy click_logs table.
+ */
+const fetchPublicSponsorSettings = cache(async (): Promise<SponsorSettings> => {
+  const defaultSettings = createDefaultSettings();
+  try {
+    const supabase = await createClient();
+
+    const [settingsRes, bannersRes] = await Promise.all([
+      supabase.from("sponsor_settings").select("*").limit(1).maybeSingle(),
+      supabase.from("sponsor_banners").select("*").eq("is_active", true),
+    ]);
+
+    return {
+      globalEnabled: settingsRes.data?.global_enabled ?? false,
+      mode: (settingsRes.data?.mode as "mock" | "custom" | "adsense") || "custom",
+      adsenseClientId: settingsRes.data?.adsense_client_id || "",
+      banners: mapBanners(bannersRes.data || []),
+    };
+  } catch {
+    return defaultSettings;
+  }
+});
+
+export async function getPublicSponsorSettings(): Promise<SponsorSettings> {
+  return fetchPublicSponsorSettings();
+}
+
+/**
+ * Full sponsor query for Admin panel including click_logs analytics.
+ * Memoized with React cache to prevent redundant queries on the same request.
+ */
+const fetchAdminSponsorSettings = cache(async (): Promise<SponsorSettings> => {
+  const defaultSettings = createDefaultSettings();
   try {
     const supabase = await createClient();
 
@@ -53,43 +117,19 @@ export async function getSponsorSettings(): Promise<SponsorSettings> {
       }
     }
 
-    const dbBannersMap = new Map((bannersRes.data || []).map((b) => [b.slot_key, b]));
-
-    const banners: SponsorBanner[] = SPONSOR_SLOT_KEYS.map((slotKey) => {
-      const row = dbBannersMap.get(slotKey);
-      if (row) {
-        return {
-          id: `sp-${row.slot_key}`,
-          slotKey: row.slot_key as AdSlotKey,
-          sponsorName: row.sponsor_name || "Pro-Shop Partner",
-          imageUrl: row.image_url || "",
-          targetUrl: row.target_url || "https://my-racket-match.vercel.app",
-          isActive: row.is_active ?? true,
-          expiresAt: row.expires_at || null,
-          clicksCount: slotCounts[row.slot_key] || 0,
-        };
-      }
-      return {
-        id: `sp-${slotKey}`,
-        slotKey,
-        sponsorName: "Pro-Shop Partner",
-        imageUrl: "",
-        targetUrl: "https://my-racket-match.vercel.app",
-        isActive: true,
-        expiresAt: null,
-        clicksCount: slotCounts[slotKey] || 0,
-      };
-    });
-
     return {
       globalEnabled: settingsRes.data?.global_enabled ?? false,
       mode: (settingsRes.data?.mode as "mock" | "custom" | "adsense") || "custom",
       adsenseClientId: settingsRes.data?.adsense_client_id || "",
-      banners,
+      banners: mapBanners(bannersRes.data || [], slotCounts),
     };
   } catch {
     return defaultSettings;
   }
+});
+
+export async function getSponsorSettings(): Promise<SponsorSettings> {
+  return fetchAdminSponsorSettings();
 }
 
 export async function saveSponsorBannerAction(banner: SponsorBanner) {

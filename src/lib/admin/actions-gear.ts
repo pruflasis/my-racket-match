@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdminSession } from "./actions-auth";
 import type { GearFormData, AdminGearItem } from "./types";
@@ -95,6 +95,8 @@ export async function createGearItemAction(formData: GearFormData) {
 
     if (error) return { success: false, error: formatPostgresError(error) };
 
+    revalidateTag("gear-items", { expire: 0 });
+    revalidateTag("rackets", { expire: 0 });
     revalidatePath("/[locale]/gear", "page");
     revalidatePath("/[locale]/admin/gear", "page");
     return { success: true, item: data };
@@ -143,6 +145,8 @@ export async function updateGearItemAction(id: string, formData: Partial<GearFor
 
     if (error) return { success: false, error: formatPostgresError(error) };
 
+    revalidateTag("gear-items", { expire: 0 });
+    revalidateTag("rackets", { expire: 0 });
     revalidatePath("/[locale]/gear", "page");
     revalidatePath("/[locale]/admin/gear", "page");
     return { success: true, item: data };
@@ -162,6 +166,8 @@ export async function deleteGearItemAction(id: string) {
     const { error } = await supabase.from("gear_items").delete().eq("id", id);
     if (error) return { success: false, error: error.message };
 
+    revalidateTag("gear-items", { expire: 0 });
+    revalidateTag("rackets", { expire: 0 });
     revalidatePath("/[locale]/gear", "page");
     revalidatePath("/[locale]/admin/gear", "page");
     return { success: true };
